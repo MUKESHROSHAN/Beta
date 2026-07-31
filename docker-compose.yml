@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: job_automation_app
+    restart: always
+    # Removed public port exposure to ensure all web traffic flows strictly through Nginx reverse proxy
+    expose:
+      - "8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD:-change_me_in_production}@db:5432/job_automation_db
+      - SECRET_KEY=${SECRET_KEY}
+      - MAX_CONCURRENT_BROWSERS=5
+      - DEMO_MODE=${DEMO_MODE:-false}
+    volumes:
+      - app_data:/app/data
+      - app_logs:/app/logs
+      - app_sessions:/app/config/sessions
+    # Fix #20: Healthcheck so Docker and Nginx know when the app is truly ready
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: job_automation_postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=job_automation_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-change_me_in_production}
+    # NOTE: No ports exposed — database is accessible only within the Docker internal network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d job_automation_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  nginx:
+    build: ./nginx
+    container_name: job_automation_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt:ro
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  app_data:
+  app_logs:
+  app_sessions:

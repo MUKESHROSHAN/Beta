@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestForge</title>
+    <meta name="description" content="Modern classic Job Apply automation and Naukri profile optimization.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+    <!-- Flatpickr CSS (Dark Theme) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <link rel="stylesheet" href="/static/index.css?v=1.0.5">
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Login Screen Overlay -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div class="login-header">
+                <svg class="login-logo-svg" width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom: 12px; filter: drop-shadow(0 0 15px rgba(124, 58, 237, 0.75));">
+                    <!-- Star Left Facet (Light Violet) -->
+                    <path d="M50 10 L50 90 L38 62 L10 50 L38 38 Z" fill="#c4b5fd" stroke="#ffffff" stroke-width="1.5"/>
+                    <!-- Star Right Facet (Deep Violet) -->
+                    <path d="M50 10 L50 90 L62 62 L90 50 L62 38 Z" fill="#7c3aed" stroke="#a78bfa" stroke-width="1.5"/>
+                    <!-- Small glowing pixel particles -->
+                    <rect x="25" y="25" width="4" height="4" fill="#a78bfa" opacity="0.8"/>
+                    <rect x="70" y="25" width="4" height="4" fill="#a78bfa" opacity="0.6"/>
+                    <rect x="20" y="65" width="4" height="4" fill="#a78bfa" opacity="0.7"/>
+                    <rect x="72" y="70" width="4" height="4" fill="#a78bfa" opacity="0.9"/>
+                    <rect x="15" y="45" width="3" height="3" fill="#a78bfa" opacity="0.5"/>
+                    <rect x="82" y="42" width="3" height="3" fill="#a78bfa" opacity="0.6"/>
+                </svg>
+                <h2 class="logo-text"><span style="color: #ffffff; font-weight: 800;">Quest</span> <span style="color: var(--primary); font-weight: 800;">Forge</span></h2>
+                <p>Enter credentials to access the automation dashboard</p>
+            </div>
+            <!-- Login Form -->
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="Username" required>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <div id="login-error" class="login-error hidden">
+                    Invalid username or password.
+                </div>
+                <button type="submit" class="btn btn-primary btn-login" id="btn-login-submit">Sign In</button>
+                
+                <div class="login-separator">
+                    <span>or</span>
+                </div>
+                
+                <div id="google-official-btn-container" class="hidden" style="margin-top: 10px; width: 100%; display: flex; justify-content: center;"></div>
+                
+                <button type="button" class="btn btn-google" id="btn-google-fallback" style="margin-top: 10px;">
+                    <svg class="google-icon" viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg" style="margin-right: 8px;">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.53 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+                    </svg>
+                    <span>Sign in with Google</span>
+                </button>
+                <div class="login-toggle" style="margin-top: 15px; text-align: center; font-size: 13px; color: var(--text-secondary);">
+                    Don't have an account? <span id="toggle-to-register" style="color: var(--primary); cursor: pointer; text-decoration: underline;">Create account</span>
+                </div>
+            </form>
+            <!-- Register Form -->
+            <form id="register-form" class="hidden">
+                <div class="form-group">
+                    <label for="register-username">New Username</label>
+                    <input type="text" id="register-username" placeholder="Choose username (3-30 chars)" required>
+                    <span style="font-size: 11px; color: var(--text-secondary); margin-top: 3px; display: block;">Letters, numbers, underscores (_), or hyphens (-) only.</span>
+                </div>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label for="register-password">New Password</label>
+                    <input type="password" id="register-password" placeholder="Choose strong password" required>
+                </div>
+
+                <!-- Real-time Password Strength Checklist -->
+                <div id="pw-rules-container" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-sm); padding: 10px; margin-top: 10px; font-size: 11.5px;">
+                    <div style="font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Password Requirements:</div>
+                    <div id="pw-rule-length" style="color: #6b7280; display: flex; align-items: center; gap: 6px; margin-bottom: 3px;"><i class="ri-close-circle-line"></i> 8+ characters long</div>
+                    <div id="pw-rule-upper" style="color: #6b7280; display: flex; align-items: center; gap: 6px; margin-bottom: 3px;"><i class="ri-close-circle-line"></i> At least 1 uppercase letter (A-Z)</div>
+                    <div id="pw-rule-lower" style="color: #6b7280; display: flex; align-items: center; gap: 6px; margin-bottom: 3px;"><i class="ri-close-circle-line"></i> At least 1 lowercase letter (a-z)</div>
+                    <div id="pw-rule-digit" style="color: #6b7280; display: flex; align-items: center; gap: 6px; margin-bottom: 3px;"><i class="ri-close-circle-line"></i> At least 1 number (0-9)</div>
+                    <div id="pw-rule-special" style="color: #6b7280; display: flex; align-items: center; gap: 6px;"><i class="ri-close-circle-line"></i> At least 1 special char (!@#$%^&*)</div>
+                </div>
+
+                <div id="register-error" class="login-error hidden" style="margin-top: 10px;">
+                    Username is already taken.
+                </div>
+                <button type="submit" class="btn btn-primary btn-login" id="btn-register-submit" style="margin-top: 15px;">Create Beta Account</button>
+                <div class="login-toggle" style="margin-top: 15px; text-align: center; font-size: 13px; color: var(--text-secondary);">
+                    Already have an account? <span id="toggle-to-login" style="color: var(--primary); cursor: pointer; text-decoration: underline;">Sign In</span>
+                </div>
+            </form>
+
+            <!-- Register Success Beta Approval Code View -->
+            <div id="register-success-view" class="hidden" style="text-align: center; padding: 10px 0;">
+                <div style="width: 54px; height: 54px; background: rgba(16, 185, 129, 0.15); border: 2px solid #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; color: #10b981; font-size: 26px;">
+                    <i class="ri-checkbox-circle-fill"></i>
+                </div>
+                <h3 style="color: #fff; font-size: 18px; margin: 0 0 8px 0;">Account Created Successfully!</h3>
+                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px; line-height: 1.5;">Your account is pending Super Admin approval. Please save your unique Beta Activation Code:</p>
+                <div style="background: rgba(168, 85, 247, 0.15); border: 1px border-dashed #a855f7; border-radius: 8px; padding: 12px; margin-bottom: 20px;">
+                    <span style="font-size: 11px; text-transform: uppercase; color: #c084fc; font-weight: 700; letter-spacing: 0.5px;">Your Unique Beta Code</span>
+                    <div id="display-beta-code" style="font-family: monospace; font-size: 20px; font-weight: 800; color: #38bdf8; margin-top: 4px; letter-spacing: 2px;">BETA-XXXX-XXXX</div>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-beta-to-login" style="width: 100%;">Proceed to Sign In</button>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- App Container -->
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <div class="logo-wrapper">
+                    <svg class="logo-icon-svg" width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 8px rgba(124, 58, 237, 0.75));">
+                        <!-- Star Left Facet -->
+                        <path d="M50 10 L50 90 L38 62 L10 50 L38 38 Z" fill="#c4b5fd" stroke="#ffffff" stroke-width="1.5"/>
+                        <!-- Star Right Facet -->
+                        <path d="M50 10 L50 90 L62 62 L90 50 L62 38 Z" fill="#7c3aed" stroke="#a78bfa" stroke-width="1.5"/>
+                        <!-- Floating pixel particles -->
+                        <rect x="25" y="25" width="4" height="4" fill="#a78bfa" opacity="0.8"/>
+                        <rect x="70" y="25" width="4" height="4" fill="#a78bfa" opacity="0.6"/>
+                        <rect x="20" y="65" width="4" height="4" fill="#a78bfa" opacity="0.7"/>
+                        <rect x="72" y="70" width="4" height="4" fill="#a78bfa" opacity="0.9"/>
+                    </svg>
+                    <span class="logo-text"><span style="color: #ffffff; font-weight: 800;">Quest</span> <span style="color: var(--primary); font-weight: 800;">Forge</span></span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#dashboard" class="menu-item active" id="menu-dash"><i class="ri-dashboard-line"></i> Command Center</a>
+                <a href="#profile" class="menu-item" id="menu-profile"><i class="ri-user-settings-line"></i> Identity Forge</a>
+                <a href="#settings" class="menu-item" id="menu-settings"><i class="ri-settings-4-line"></i> Forge Settings</a>
+                <a href="#jobs" class="menu-item" id="menu-jobs"><i class="ri-briefcase-line"></i> Quest Log</a>
+                <a href="#templates" class="menu-item" id="menu-templates"><i class="ri-file-user-line"></i> Resume Forge</a>
+                <a href="#" class="menu-item" id="menu-logout" style="margin-top: auto; color: var(--danger);"><i class="ri-logout-box-r-line"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+            <!-- Header -->
+            <header class="app-header">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h1 class="page-title" id="page-title-heading">Command Center</h1>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 0; display: none;" id="page-title-subtitle"></p>
+                </div>
+                
+                <!-- User and Naukri account status badges -->
+                <div class="header-badges" style="display: flex; gap: 12px; align-items: center;">
+                    <!-- Live Date & Time Widget -->
+                    <div id="header-datetime-widget" class="header-badge" style="background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.25); padding: 6px 14px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-primary); cursor: pointer;" title="Click to toggle 12h / 24h format">
+                        <i class="ri-time-line" style="color: var(--primary); font-size: 16px;"></i>
+                        <div style="display: flex; flex-direction: column; line-height: 1.2;">
+                            <span id="clock-date-display" style="font-weight: 600; color: #ffffff;">--</span>
+                            <span id="clock-time-display" style="font-family: monospace; color: var(--accent-light); font-size: 11px;">--:--:-- -- <span id="clock-tz-display" style="color: var(--text-secondary); font-size: 10px;">Asia/Kolkata</span></span>
+                        </div>
+                        <span id="clock-format-badge" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); padding: 1px 5px; border-radius: 4px; font-size: 10px; color: var(--text-secondary); margin-left: 4px;">12H</span>
+                    </div>
+                    <div id="user-badge" class="header-badge" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 50px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-primary);"><i class="ri-mail-line" style="color: var(--primary);"></i> <span id="app-username-display">Guest</span></div>
+                    <div class="header-badge" style="background: rgba(124, 58, 237, 0.1); border: 1px solid rgba(124, 58, 237, 0.3); padding: 8px 16px; border-radius: 50px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--primary); font-weight: 600;"><i class="ri-vip-crown-2-line"></i> <span>Quest Forge</span> <i class="ri-arrow-down-s-line"></i></div>
+                    <div id="naukri-badge" class="header-badge" style="display: none;"><i class="ri-shield-user-line"></i> <span id="naukri-account-display"></span></div>
+                    <div id="linkedin-badge" class="header-badge" style="display: none;"><i class="ri-linkedin-box-line"></i> <span id="linkedin-account-display"></span></div>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Wrapper -->
+            <div class="content-scroll-container">
+                
+                <!-- SECTION 1: DASHBOARD -->
+                <section id="sect-dashboard" class="dashboard-section active">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card card-scraped" id="card-scraped">
+                            <div class="stat-icon scraped"><i class="ri-search-line"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-num" id="stat-scraped">0</span>
+                                <span class="stat-label">Quests Found</span>
+                                <span class="stat-subtext">Today</span>
+                            </div>
+                        </div>
+                        <div class="stat-card card-matched" id="card-matched">
+                            <div class="stat-icon matched"><i class="ri-heart-line"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-num" id="stat-matched">0</span>
+                                <span class="stat-label">Quest Matches</span>
+                                <span class="stat-subtext">Today</span>
+                            </div>
+                        </div>
+                        <div class="stat-card card-applied" id="card-applied">
+                            <div class="stat-icon applied"><i class="ri-send-plane-fill"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-num" id="stat-applied">0</span>
+                                <span class="stat-label">Quests Completed</span>
+                                <span class="stat-subtext">Today</span>
+                            </div>
+                        </div>
+                        <div class="stat-card card-failed" id="card-failed">
+                            <div class="stat-icon failed"><i class="ri-close-line"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-num" id="stat-failed">0</span>
+                                <span class="stat-label">Failed Missions</span>
+                                <span class="stat-subtext">Today</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- One-Click Pipeline Trigger Card -->
+                    <div class="runner-card" style="margin-bottom: 24px;">
+                        <div class="runner-content">
+                            <div class="runner-icon-wrapper"><i class="ri-rocket-2-line"></i></div>
+                            <div class="runner-info">
+                                <h3 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                                    One-Click Pipeline Trigger
+                                    <span class="status-dot idle" id="runner-dot" style="width: 8px; height: 8px; background-color: var(--text-muted); border-radius: 50%; display: inline-block;"></span>
+                                    <span id="runner-status-text" style="font-size: 12px; color: var(--text-secondary); font-weight: 500;">Idle</span>
+                                </h3>
+                                <p style="margin-top: 4px;">Starts the browser automation framework to search, scrape relevant listings, perform LLM evaluation, and apply dynamically to matching positions.</p>
+                            </div>
+                        </div>
+                        <div class="runner-actions" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                            <button class="btn btn-primary" id="btn-start-run"><i class="ri-play-fill"></i> ⚔ Begin Quest</button>
+                            <button class="btn btn-secondary" id="btn-stop-run"><i class="ri-stop-fill"></i> Retreat</button>
+                            <button class="btn btn-warning" id="btn-cancel-apply" style="display:none; background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.1)); border: 1px solid rgba(239,68,68,0.5); color: #f87171; font-size: 13px;"><i class="ri-forbid-line"></i> Cancel Auto-Apply</button>
+                        </div>
+                    </div>
+
+                    <!-- Quest Scheduler Card -->
+                    <div class="card" id="card-quest-scheduler" style="padding: 24px; margin-bottom: 24px; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);">
+                        <div class="card-header" style="padding: 0 0 15px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: transparent;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="ri-calendar-schedule-line" style="color: var(--primary); font-size: 1.4rem;"></i>
+                                <div>
+                                    <h3 style="font-size: 16px; font-weight: 600; margin: 0; color: #ffffff;">Quest Scheduler</h3>
+                                    <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">Automated pipeline recurrence & background execution</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <span class="badge" id="sched-dash-status-badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">Manual Mode</span>
+                                <button type="button" class="btn btn-secondary btn-small" id="btn-goto-scheduler-settings" style="font-size: 12px; padding: 6px 14px;"><i class="ri-settings-3-line"></i> Configure Schedule</button>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 18px;">
+                            <div style="background: rgba(0,0,0,0.2); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <span style="font-size: 11px; color: var(--text-secondary); display: block; font-weight: 500;">Status</span>
+                                <strong id="sched-dash-status" style="font-size: 14px; color: var(--text-primary); margin-top: 4px; display: block;">Manual Mode</strong>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.2); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <span style="font-size: 11px; color: var(--text-secondary); display: block; font-weight: 500;">Next Quest</span>
+                                <strong id="sched-dash-next" style="font-size: 14px; color: var(--accent-light); margin-top: 4px; display: block;">--</strong>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.2); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <span style="font-size: 11px; color: var(--text-secondary); display: block; font-weight: 500;">Last Run</span>
+                                <strong id="sched-dash-last" style="font-size: 14px; color: var(--text-primary); margin-top: 4px; display: block;">--</strong>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.2); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                <span style="font-size: 11px; color: var(--text-secondary); display: block; font-weight: 500;">Recurring</span>
+                                <strong id="sched-dash-recurring" style="font-size: 14px; color: var(--primary); margin-top: 4px; display: block;">Manual</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Two-Column Grid: Resume Manager & Live Terminal -->
+                    <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                        <!-- Resume Document Manager -->
+                        <div class="card" id="resume-mgmt-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);">
+                            <div class="card-header" style="padding: 0 0 15px 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: transparent;">
+                                <h3 style="font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; margin: 0;"><i class="ri-file-pdf-line" style="color: var(--primary);"></i> Resume Document Manager</h3>
+                                <span class="badge" id="resume-badge" style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;">No resume uploaded</span>
+                            </div>
+                            <div style="margin: 20px 0; font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                                <p style="margin: 0;">Upload your resume in PDF or Word format (.pdf, .docx, .doc) to store it securely on the server. You can also sync it directly to your Naukri portal profile and internal Resume Profile Configuration.</p>
+                            </div>
+                            <div class="runner-actions" style="display: flex; gap: 12px; margin-top: auto;">
+                                <input type="file" id="resume-file-input" accept=".pdf,.docx,.doc" style="display: none;">
+                                <label class="btn btn-primary" for="resume-file-input" id="btn-select-resume" style="cursor: pointer; flex: 1;">
+                                    <i class="ri-upload-cloud-line"></i> Upload Resume
+                                </label>
+                                <button class="btn btn-secondary" id="btn-sync-profile" disabled style="flex: 1;"><i class="ri-refresh-line"></i> Sync to Profile</button>
+                            </div>
+                        </div>
+
+                        <!-- Live Execution Terminal -->
+                        <div class="card terminal-card" id="terminal-card-container" style="display: flex; flex-direction: column; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25); overflow: hidden;">
+                            <div class="card-header" style="padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: rgba(255,255,255,0.01);">
+                                <h3 style="font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; margin: 0;"><i class="ri-terminal-box-line" style="color: var(--primary);"></i> Quest Console</h3>
+                                <div style="display: flex; gap: 8px;">
+                                    <button class="btn btn-icon-only" id="btn-copy-terminal" title="Copy Console Logs" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px; padding: 6px 10px; cursor: pointer;"><i class="ri-file-copy-line"></i></button>
+                                    <button class="btn btn-icon-only" id="btn-clear-terminal" title="Clear Console" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 6px; padding: 6px 10px; cursor: pointer;"><i class="ri-delete-bin-line"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div class="terminal-controls-row" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.1); gap: 12px;">
+                                <div class="term-filters" id="terminal-filters-row" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                    <button type="button" class="term-filter-btn active" data-type="all" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap;">All</button>
+                                    <button type="button" class="term-filter-btn" data-type="info" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap;">Info</button>
+                                    <button type="button" class="term-filter-btn" data-type="success" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap;">Success</button>
+                                    <button type="button" class="term-filter-btn" data-type="warning" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap;">Warnings</button>
+                                    <button type="button" class="term-filter-btn" data-type="error" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap;">Errors</button>
+                                </div>
+                                <div class="term-search-wrapper" style="position: relative; flex: 1; min-width: 160px; max-width: 220px;">
+                                    <i class="ri-search-line term-search-icon" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 12px;"></i>
+                                    <input type="text" id="terminal-search-input" class="term-search-input" placeholder="Search logs..." style="width: 100%; padding: 6px 10px 6px 28px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: var(--text-primary); font-size: 12px; outline: none;">
+                                </div>
+                            </div>
+
+                            <div class="terminal-body" id="live-console" style="flex: 1; min-height: 200px; max-height: 250px; overflow-y: auto; background: #000000; padding: 15px; font-family: var(--font-mono); font-size: 13px; position: relative;">
+                                <div class="terminal-scroll-badge hidden" id="terminal-scroll-lock-badge" style="position: absolute; bottom: 10px; right: 20px; background: var(--primary); color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 11px;">
+                                    <i class="ri-arrow-down-line"></i> New logs below
+                                </div>
+                                <div class="terminal-line system-msg" style="color: var(--primary); margin-bottom: 6px;">> Quest Console initialized...</div>
+                                <div class="terminal-line" style="color: #64748b; display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <span>> Ready for Quest dispatch...</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Interactive Quick Options Section -->
+                            <div class="terminal-quick-options" id="terminal-quick-options-container" style="background-color: #05070a; padding: 8px 20px; display: flex; gap: 10px; flex-wrap: wrap;"></div>
+
+                            <!-- Interactive Terminal Input -->
+                            <div class="terminal-input-bar" id="terminal-input-container" style="background-color: #05070a; border-top: 1px solid var(--border-color); padding: 12px 20px; display: flex; gap: 10px; align-items: center;">
+                                <span style="font-family: var(--font-mono); color: var(--primary); font-weight: bold;">&gt;</span>
+                                <input type="text" id="terminal-input" placeholder="Type response or command for quest console..." style="flex: 1; background: transparent; border: none; color: #fff; font-family: var(--font-mono); font-size: 13px; outline: none;">
+                                <button class="btn btn-primary btn-small" id="btn-send-terminal" style="padding: 6px 16px;">Send</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pipeline Overview -->
+                    <div class="card" style="padding: 24px; margin-bottom: 24px; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);">
+                        <div class="card-header" style="padding: 0 0 15px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 24px; background: transparent;">
+                            <h3 style="font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; margin: 0;"><i class="ri-git-commit-line" style="color: var(--primary);"></i> Quest Journey</h3>
+                        </div>
+                        <div class="pipeline-stepper" style="display: flex; justify-content: space-between; align-items: flex-start; position: relative; padding: 10px 0;">
+                            <!-- Line connecting nodes -->
+                            <div style="position: absolute; top: 30px; left: 10%; right: 10%; height: 2px; border-top: 2px dashed rgba(124, 58, 237, 0.25); z-index: 1;"></div>
+                            
+                            <div class="pipeline-node" style="display: flex; flex-direction: column; align-items: center; text-align: center; width: 18%; position: relative; z-index: 2;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: #09090b; display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 600; box-shadow: 0 0 10px var(--primary-glow); margin-bottom: 12px;"><i class="ri-search-line"></i></div>
+                                <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; margin-top: 0;">Scout</h4>
+                                <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0;">Scrape from portals</p>
+                            </div>
+                            
+                            <div class="pipeline-node" style="display: flex; flex-direction: column; align-items: center; text-align: center; width: 18%; position: relative; z-index: 2;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: #09090b; display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 600; box-shadow: 0 0 10px var(--primary-glow); margin-bottom: 12px;"><i class="ri-git-merge-line"></i></div>
+                                <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; margin-top: 0;">Analyze</h4>
+                                <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0;">Match with resume</p>
+                            </div>
+                            
+                            <div class="pipeline-node" style="display: flex; flex-direction: column; align-items: center; text-align: center; width: 18%; position: relative; z-index: 2;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: #09090b; display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 600; box-shadow: 0 0 10px var(--primary-glow); margin-bottom: 12px;"><i class="ri-star-line"></i></div>
+                                <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; margin-top: 0;">Forge</h4>
+                                <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0;">LLM scoring</p>
+                            </div>
+                            
+                            <div class="pipeline-node" style="display: flex; flex-direction: column; align-items: center; text-align: center; width: 18%; position: relative; z-index: 2;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: #09090b; display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 600; box-shadow: 0 0 10px var(--primary-glow); margin-bottom: 12px;"><i class="ri-mail-send-line"></i></div>
+                                <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; margin-top: 0;">Deploy</h4>
+                                <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0;">Apply to jobs</p>
+                            </div>
+                            
+                            <div class="pipeline-node" style="display: flex; flex-direction: column; align-items: center; text-align: center; width: 18%; position: relative; z-index: 2;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: #09090b; display: flex; align-items: center; justify-content: center; color: var(--primary); font-weight: 600; box-shadow: 0 0 10px var(--primary-glow); margin-bottom: 12px;"><i class="ri-radar-line"></i></div>
+                                <h4 style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; margin-top: 0;">Track</h4>
+                                <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin: 0;">Monitor status</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Grid: Recent Activity & System Status -->
+                    <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                        <div class="card" style="padding: 24px; display: flex; flex-direction: column; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);">
+                            <div class="card-header" style="padding: 0 0 15px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; background: transparent;">
+                                <h3 style="font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; margin: 0;"><i class="ri-history-line" style="color: var(--primary);"></i> Recent Adventures</h3>
+                            </div>
+                            <div style="flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-secondary); padding: 40px 20px;">
+                                <p style="font-size: 13px; margin: 0;">No recent activity. Start a quest to view adventures here.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card" style="padding: 24px; display: flex; flex-direction: column; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);">
+                            <div class="card-header" style="padding: 0 0 15px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; background: transparent;">
+                                <h3 style="font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; margin: 0;"><i class="ri-cpu-line" style="color: var(--primary);"></i> Forge Status</h3>
+                            </div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex: 1;">
+                                <div style="display: flex; flex-direction: column; gap: 16px;">
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+                                        <span style="width: 8px; height: 8px; background: #198754; border-radius: 50%; display: inline-block;"></span>
+                                        <span style="color: var(--text-secondary);">Browser Status:</span> <strong style="color: var(--text-primary);">Browser Ready</strong>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+                                        <span style="width: 8px; height: 8px; background: #198754; border-radius: 50%; display: inline-block;"></span>
+                                        <span style="color: var(--text-secondary);">LLM Service:</span> <strong style="color: var(--text-primary);">LLM Connected</strong>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+                                        <span style="width: 8px; height: 8px; background: #198754; border-radius: 50%; display: inline-block;"></span>
+                                        <span style="color: var(--text-secondary);">Database:</span> <strong style="color: var(--text-primary);">Database Online</strong>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px;">
+                                        <span style="width: 8px; height: 8px; background: #198754; border-radius: 50%; display: inline-block;"></span>
+                                        <span style="color: var(--text-secondary);">Pipeline:</span> <strong style="color: var(--text-primary);">Pipeline Ready</strong>
+                                    </div>
+                                </div>
+                                
+                                <!-- 3D Glowing Pyramid Illustration -->
+                                <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 15px rgba(124, 58, 237, 0.45));">
+                                    <path d="M50 15 L85 45 L50 75 L15 45 Z" fill="url(#cubeTop)" />
+                                    <path d="M15 45 L50 75 L50 90 L15 60 Z" fill="url(#cubeLeft)" />
+                                    <path d="M85 45 L50 75 L50 90 L85 60 Z" fill="url(#cubeRight)" />
+                                    <defs>
+                                        <linearGradient id="cubeTop" x1="15" y1="15" x2="85" y2="75" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#c4b5fd" />
+                                            <stop offset="100%" stop-color="#7c3aed" />
+                                        </linearGradient>
+                                        <linearGradient id="cubeLeft" x1="15" y1="45" x2="50" y2="90" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#7c3aed" />
+                                            <stop offset="100%" stop-color="#4c1d95" />
+                                        </linearGradient>
+                                        <linearGradient id="cubeRight" x1="85" y1="45" x2="50" y2="90" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#5b21b6" />
+                                            <stop offset="100%" stop-color="#1e1b4b" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: RESUME PROFILE -->
+                <section id="sect-profile" class="profile-section">
+                    <div class="profile-grid" style="grid-template-columns: 1fr;">
+                        
+                        <!-- Candidate Form Card -->
+                        <div class="card form-card">
+                            <div class="card-header">
+                                <h3><i class="ri-profile-line"></i> Candidate Profile Details</h3>
+                            </div>
+                            
+                            <form id="profile-form" class="responsive-form">
+                                <!-- Personal Info Row -->
+                                <h4 class="form-subheader">Personal Details</h4>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prof-fname">First Name</label>
+                                        <input type="text" id="prof-fname" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-lname">Last Name</label>
+                                        <input type="text" id="prof-lname">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prof-email">Email ID</label>
+                                        <input type="email" id="prof-email" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-mobile">Mobile Number</label>
+                                        <input type="text" id="prof-mobile" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prof-location">Current Location</label>
+                                        <input type="text" id="prof-location" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prof-dob">Date of Birth</label>
+                                        <input type="text" id="prof-dob" placeholder="Select Date of Birth (YYYY-MM-DD)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-gender">Gender</label>
+                                        <select id="prof-gender">
+                                            <option value="">Select Gender</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                            <option value="Prefer not to say">Prefer not to say</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group" style="flex: 1 1 100%;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                            <label for="prof-summary" style="margin: 0;">Personal Summary</label>
+                                            <span id="prof-summary-counter" style="font-size: 12px; color: var(--text-muted);">0 / 1000 characters</span>
+                                        </div>
+                                        <textarea id="prof-summary" rows="4" maxlength="1000" placeholder="Brief professional/personal summary..."></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Web & Social Links -->
+                                <h4 class="form-subheader">Web & Social Profile Links</h4>
+                                <div class="form-row col-3">
+                                    <div class="form-group">
+                                        <label for="prof-link-linkedin"><i class="ri-linkedin-box-line" style="color: #0a66c2;"></i> LinkedIn URL</label>
+                                        <input type="text" id="prof-link-linkedin" placeholder="https://linkedin.com/in/username">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-link-github"><i class="ri-github-line"></i> GitHub URL</label>
+                                        <input type="text" id="prof-link-github" placeholder="https://github.com/username">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-link-portfolio"><i class="ri-global-line" style="color: var(--primary);"></i> Portfolio / Website URL</label>
+                                        <input type="text" id="prof-link-portfolio" placeholder="https://myportfolio.com">
+                                    </div>
+                                </div>
+
+                                <!-- Experience Details -->
+                                <h4 class="form-subheader">Professional Experience</h4>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prof-years">Years of Experience</label>
+                                        <input type="number" id="prof-years" step="0.1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-notice">Notice Period (Days)</label>
+                                        <input type="number" id="prof-notice" required>
+                                    </div>
+                                </div>
+                                <div class="form-row col-3">
+                                    <div class="form-group">
+                                        <label for="prof-current-ctc">Current CTC (LPA)</label>
+                                        <input type="number" id="prof-current-ctc" step="0.1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-expected-ctc">Expected CTC (LPA)</label>
+                                        <input type="number" id="prof-expected-ctc" step="0.1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prof-company">Current Company</label>
+                                        <input type="text" id="prof-company">
+                                    </div>
+                                </div>
+
+                                 <!-- Work Experience History -->
+                                 <h4 class="form-subheader" style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+                                     <span>Work Experience History</span>
+                                     <button type="button" class="btn btn-secondary btn-small" id="btn-add-experience" style="padding: 4px 12px;"><i class="ri-add-line"></i> Add Experience</button>
+                                 </h4>
+                                 <div id="experiences-container" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                                     <!-- Dynamic work experiences will be rendered here -->
+                                 </div>
+
+                                 <!-- Domain Experience -->
+                                 <h4 class="form-subheader" style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+                                     <span>Domain Experience</span>
+                                     <button type="button" class="btn btn-secondary btn-small" id="btn-add-domain" style="padding: 4px 12px;"><i class="ri-add-line"></i> Add Domain</button>
+                                 </h4>
+                                 <div id="domains-container" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                                     <!-- Dynamic domains will be rendered here -->
+                                 </div>
+
+                                 <!-- Skills Categories List -->
+                                 <h4 class="form-subheader" style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+                                     <span>Technical Skill Categories</span>
+                                     <button type="button" class="btn btn-secondary btn-small" id="btn-add-skill-category" style="padding: 4px 12px;"><i class="ri-add-line"></i> Add Category</button>
+                                 </h4>
+                                 <div id="skill-categories-container" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                                     <!-- Dynamic skill categories will be rendered here -->
+                                 </div>
+
+                                 <!-- Languages Proficiency List -->
+                                 <h4 class="form-subheader" style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+                                     <span>Languages</span>
+                                     <button type="button" class="btn btn-secondary btn-small" id="btn-add-language-row" style="padding: 4px 12px;"><i class="ri-add-line"></i> Add Language</button>
+                                 </h4>
+                                 <div id="languages-container" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                                     <!-- Dynamic languages will be rendered here -->
+                                 </div>
+
+                                 <!-- Certifications List -->
+                                 <h4 class="form-subheader" style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+                                     <span>Certifications</span>
+                                     <button type="button" class="btn btn-secondary btn-small" id="btn-add-certification-row" style="padding: 4px 12px;"><i class="ri-add-line"></i> Add Certification</button>
+                                 </h4>
+                                 <div id="certifications-container" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                                     <!-- Dynamic certifications will be rendered here -->
+                                 </div>
+
+                                 <!-- Education Details List -->
+                                 <h4 class="form-subheader" style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+                                     <span>Education Details</span>
+                                     <button type="button" class="btn btn-secondary btn-small" id="btn-add-education-row" style="padding: 4px 12px;"><i class="ri-add-line"></i> Add Education</button>
+                                 </h4>
+                                 <div id="education-container" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
+                                     <!-- Dynamic education items will be rendered here -->
+                                 </div>
+
+                                 <h4 class="form-subheader">Preference Parameters</h4>
+                                 <div class="form-row">
+                                     <div class="form-group">
+                                         <label for="prof-pref-roles">Job Roles (Comma separated list)</label>
+                                         <input type="text" id="prof-pref-roles" placeholder="SDET, QA Automation Engineer, Senior QA Engineer">
+                                     </div>
+                                     <div class="form-group">
+                                         <label for="prof-pref-locations">Preferred Locations (Comma separated list)</label>
+                                         <input type="text" id="prof-pref-locations" placeholder="Chennai, Bangalore, Remote, Hyderabad">
+                                     </div>
+                                 </div>
+                                 <div class="form-group">
+                                     <label for="prof-notes">Notes / Remarks</label>
+                                     <textarea id="prof-notes" rows="3" placeholder="Add any special notes or comments..."></textarea>
+                                 </div>
+
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary" id="btn-save-profile"><i class="ri-save-line"></i> Save Profile Details</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: CONFIGURATIONS -->
+                <section id="sect-settings" class="settings-section">
+                    <div class="settings-grid">
+                        <!-- Credentials Card -->
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h3><i class="ri-lock-password-line"></i> Portal Credentials</h3>
+                            </div>
+                            <form id="creds-form" class="settings-form">
+                                <!-- Naukri platform integration -->
+                                <h4 class="form-subheader" style="margin-top: 0; margin-bottom: 12px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">Naukri Portal</h4>
+                                <div class="platform-cred-section" style="margin-bottom: 20px;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                        <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px;">
+                                            <input type="checkbox" id="creds-naukri-enable" checked>
+                                            <span class="checkmark" style="height: 18px; width: 18px;"></span>
+                                            Enable Naukri Automation
+                                        </label>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="creds-naukri-username">Naukri Email/Username</label>
+                                            <input type="email" id="creds-naukri-username" placeholder="naukri@example.com">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="creds-naukri-password">Naukri Password</label>
+                                            <div class="password-input-container" style="position: relative; display: flex; align-items: center; width: 100%;">
+                                                <input type="password" id="creds-naukri-password" placeholder="Enter password" style="width: 100%; padding-right: 40px;">
+                                                <i class="ri-eye-line toggle-password" data-target="creds-naukri-password" style="position: absolute; right: 12px; cursor: pointer; color: var(--text-secondary); font-size: 16px; z-index: 10;"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- LinkedIn platform integration -->
+                                <h4 class="form-subheader" style="margin-top: 20px; margin-bottom: 12px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">LinkedIn Portal</h4>
+                                <div class="platform-cred-section" style="margin-bottom: 20px;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                        <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px;">
+                                            <input type="checkbox" id="creds-linkedin-enable" checked>
+                                            <span class="checkmark" style="height: 18px; width: 18px;"></span>
+                                            Enable LinkedIn Automation
+                                        </label>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="creds-linkedin-username">LinkedIn Email/Username</label>
+                                            <input type="email" id="creds-linkedin-username" placeholder="linkedin@example.com">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="creds-linkedin-password">LinkedIn Password</label>
+                                            <div class="password-input-container" style="position: relative; display: flex; align-items: center; width: 100%;">
+                                                <input type="password" id="creds-linkedin-password" placeholder="Enter password" style="width: 100%; padding-right: 40px;">
+                                                <i class="ri-eye-line toggle-password" data-target="creds-linkedin-password" style="position: absolute; right: 12px; cursor: pointer; color: var(--text-secondary); font-size: 16px; z-index: 10;"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Hidden legacy inputs to prevent JS exceptions -->
+                                <input type="checkbox" id="creds-indeed-enable" style="display: none;">
+                                <input type="text" id="creds-indeed-username" style="display: none;">
+                                <input type="password" id="creds-indeed-password" style="display: none;">
+
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-secondary" id="btn-save-creds"><i class="ri-key-line"></i> Save Credentials</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Settings Config Card -->
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h3><i class="ri-settings-line"></i> Automation Preferences</h3>
+                            </div>
+                            <form id="settings-form" class="settings-form">
+                                <div class="form-row" style="display: flex; gap: 16px;">
+                                    <div class="form-group" style="flex: 1;">
+                                        <label for="set-minscore">Min Score % to Apply</label>
+                                        <input type="number" id="set-minscore" required>
+                                    </div>
+                                    <div class="form-group" style="flex: 1;">
+                                        <label for="set-max-daily-applies">Max Daily Apply Limit</label>
+                                        <input type="number" id="set-max-daily-applies" placeholder="25" min="1" max="100" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group" style="margin-top: 15px;">
+                                    <label for="set-ignored-companies">Ignored Companies (Comma-separated list)</label>
+                                    <input type="text" id="set-ignored-companies" placeholder="e.g. Microsoft, Google, Amazon">
+                                </div>
+
+                                <div class="form-group" style="margin-top: 15px;">
+                                    <label for="set-proxy-url" style="display:flex; align-items:center; gap:6px;">
+                                        <i class="ri-shield-keyhole-line" style="color:var(--primary);"></i>
+                                        Proxy URL <span style="font-weight:400; color:var(--text-muted); font-size:12px;">(optional — leave blank for direct connection)</span>
+                                    </label>
+                                    <input type="text" id="set-proxy-url"
+                                        placeholder="http://user:pass@host:port  or  socks5://host:port"
+                                        autocomplete="off" spellcheck="false">
+                                    <p style="font-size:11px; color:var(--text-muted); margin-top:5px; margin-bottom:0;">
+                                        <i class="ri-information-line"></i>
+                                        Supports HTTP, HTTPS, SOCKS4, and SOCKS5 proxies. Credentials in the URL are encrypted and never logged in full.
+                                    </p>
+                                </div>
+
+                                <div class="checkbox-group">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="set-aimatcher" onchange="const group = document.getElementById('ai-keys-group'); if (group) { group.style.display = this.checked ? 'block' : 'none'; if (this.checked) group.classList.remove('hidden'); else group.classList.add('hidden'); }">
+                                        <span class="checkmark"></span>
+                                        Enable AI Matching Evaluation
+                                    </label>
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="set-easyapply">
+                                        <span class="checkmark"></span>
+                                        Auto-Fill Modal Forms (Easy Apply)
+                                    </label>
+                                </div>
+
+                                <!-- AI API Keys Section -->
+                                <div id="ai-keys-group" class="hidden" style="margin-top: 18px;">
+                                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; padding: 10px 14px; background: rgba(99,102,241,0.07); border-radius: var(--radius-sm); border-left: 3px solid var(--primary);">
+                                        <i class="ri-robot-line" style="margin-right: 6px;"></i>
+                                        Provide <strong>either</strong> a Gemini <em>or</em> OpenAI API key. If only an OpenAI key is given, the script will automatically use OpenAI for all AI features (scoring, resume parsing, form answering).
+                                    </p>
+                                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                        <div class="form-group" style="flex: 1 1 260px;">
+                                            <label for="set-gemini-key"><i class="ri-google-line" style="margin-right:5px; color:var(--primary);"></i>Gemini API Key</label>
+                                            <input type="password" id="set-gemini-key" placeholder="AIza… (Gemini API Key)">
+                                        </div>
+                                        <div class="form-group" style="flex: 1 1 260px;">
+                                            <label for="set-openai-key"><i class="ri-openai-line" style="margin-right:5px; color:#10a37f;"></i>OpenAI API Key <span style="font-weight:400; color: var(--text-muted);">(optional)</span></label>
+                                            <input type="password" id="set-openai-key" placeholder="sk-… (OpenAI API Key)">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-secondary" id="btn-save-settings"><i class="ri-save-line"></i> Save Configurations</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Quest Scheduler Settings Card -->
+                        <div class="card settings-card" id="card-quest-scheduler-settings" style="grid-column: 1 / -1; margin-top: 10px;">
+                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
+                                <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 10px;">
+                                    <i class="ri-calendar-schedule-line" style="color: var(--primary);"></i> Quest Scheduler Configuration
+                                </h3>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px; font-weight: 600; color: var(--accent-light);">
+                                        <input type="checkbox" id="sched-enable-toggle">
+                                        <span class="checkmark" style="height: 18px; width: 18px;"></span>
+                                        Enable Scheduler
+                                    </label>
+                                </div>
+                            </div>
+
+                            <form id="quest-scheduler-form">
+                                <!-- Schedule Parameters -->
+                                <h4 class="form-subheader" style="margin-top: 0; margin-bottom: 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+                                    <i class="ri-time-line"></i> Recurrence & Timing
+                                </h4>
+                                
+                                <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+                                    <div class="form-group">
+                                        <label for="sched-type-select" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Schedule Type</label>
+                                        <select id="sched-type-select" class="filter-select" style="width: 100%; padding: 8px 12px; font-size: 13px; background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; border-radius: var(--radius-sm);">
+                                            <option value="manual">Manual (Disabled)</option>
+                                            <option value="one_time">One Time</option>
+                                            <option value="daily">Daily</option>
+                                            <option value="weekly">Weekly</option>
+                                            <option value="monthly">Monthly</option>
+                                            <option value="cron">Custom Cron (Advanced)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sched-run-date" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Execution Date (For One-Time / Custom)</label>
+                                        <input type="date" id="sched-run-date" style="width: 100%; padding: 8px 12px; font-size: 13px; background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; border-radius: var(--radius-sm);">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sched-run-time" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Execution Time</label>
+                                        <input type="time" id="sched-run-time" value="20:30" style="width: 100%; padding: 8px 12px; font-size: 13px; background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; border-radius: var(--radius-sm);">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sched-timezone-select" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Timezone Selector</label>
+                                        <select id="sched-timezone-select" class="filter-select" style="width: 100%; padding: 8px 12px; font-size: 13px; background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; border-radius: var(--radius-sm);">
+                                            <option value="Asia/Kolkata">Asia/Kolkata (IST - UTC+05:30)</option>
+                                            <option value="America/New_York">America/New_York (EST - UTC-05:00)</option>
+                                            <option value="America/Los_Angeles">America/Los_Angeles (PST - UTC-08:00)</option>
+                                            <option value="Europe/London">Europe/London (GMT - UTC+00:00)</option>
+                                            <option value="UTC">UTC (Coordinated Universal Time)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Retry Configuration -->
+                                <h4 class="form-subheader" style="margin-top: 20px; margin-bottom: 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+                                    <i class="ri-refresh-line"></i> Retry Configuration
+                                </h4>
+                                <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 24px;">
+                                        <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px;">
+                                            <input type="checkbox" id="sched-retry-enable">
+                                            <span class="checkmark" style="height: 18px; width: 18px;"></span>
+                                            Retry on Failure
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sched-retry-count" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Retry Count</label>
+                                        <input type="number" id="sched-retry-count" value="3" min="1" max="10" style="width: 100%; padding: 8px 12px; font-size: 13px; background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; border-radius: var(--radius-sm);">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sched-retry-delay" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Retry Delay (Minutes)</label>
+                                        <input type="number" id="sched-retry-delay" value="5" min="1" max="120" style="width: 100%; padding: 8px 12px; font-size: 13px; background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; border-radius: var(--radius-sm);">
+                                    </div>
+                                </div>
+
+                                <!-- Execution Pipeline Options -->
+                                <h4 class="form-subheader" style="margin-top: 20px; margin-bottom: 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+                                    <i class="ri-checkbox-multiple-line"></i> Pipeline Execution Steps
+                                </h4>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 24px; background: rgba(0,0,0,0.2); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                    <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px;">
+                                        <input type="checkbox" id="sched-opt-resume-gen">
+                                        <span class="checkmark"></span> Generate Latest Resume
+                                    </label>
+                                    <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px;">
+                                        <input type="checkbox" id="sched-opt-cover-gen">
+                                        <span class="checkmark"></span> Generate Cover Letter
+                                    </label>
+                                    <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px;">
+                                        <input type="checkbox" id="sched-opt-notifications" checked>
+                                        <span class="checkmark"></span> Send Notifications
+                                    </label>
+                                </div>
+
+                                <!-- Execution Behavior -->
+                                <h4 class="form-subheader" style="margin-top: 20px; margin-bottom: 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--primary); border-bottom: 1px solid var(--border-color); padding-bottom: 6px;">
+                                    <i class="ri-shield-flash-line"></i> Execution Behaviour
+                                </h4>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 24px; background: rgba(0,0,0,0.2); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                                    <label class="checkbox-container" style="padding-left: 28px; margin: 0; font-size: 13px;">
+                                        <input type="checkbox" id="sched-beh-skip-running" checked>
+                                        <span class="checkmark"></span> Skip if Pipeline Already Running
+                                    </label>
+                                </div>
+
+                                <div style="display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 18px;">
+                                    <button type="button" class="btn btn-secondary" id="btn-cancel-sched-config">Cancel</button>
+                                    <button type="submit" class="btn btn-primary" id="btn-save-sched-config"><i class="ri-save-line"></i> Save Schedule</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Execution History Card -->
+                        <div class="card settings-card" id="card-quest-history" style="grid-column: 1 / -1; margin-top: 10px;">
+                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
+                                <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 10px;">
+                                    <i class="ri-history-line" style="color: var(--primary);"></i> Quest Execution History
+                                </h3>
+                                <button type="button" class="btn btn-secondary btn-small" id="btn-refresh-sched-history"><i class="ri-refresh-line"></i> Refresh Log</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="jobs-table" id="table-sched-history">
+                                    <thead>
+                                        <tr>
+                                            <th>Trigger</th>
+                                            <th>Started At</th>
+                                            <th>Duration</th>
+                                            <th>Found</th>
+                                            <th>Matched</th>
+                                            <th>Applied</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sched-history-tbody">
+                                        <tr><td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 20px;">No execution history recorded yet.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Danger Zone Card -->
+                        <div class="card settings-card" style="border: 1px solid var(--danger); margin-top: 20px;">
+                            <div class="card-header" style="background-color: rgba(239, 68, 68, 0.05); border-bottom: 1px solid rgba(239, 68, 68, 0.2);">
+                                <h3 style="color: var(--danger);"><i class="ri-error-warning-line"></i> Danger Zone</h3>
+                            </div>
+                            <div style="padding: 20px;">
+                                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; line-height: 1.5;">
+                                    Deleting your account will permanently remove all profile details, platform credentials, job application history, and uploaded resume files from the database and disk storage. This action is irreversible.
+                                </p>
+                                <button type="button" class="btn btn-danger" id="btn-delete-account"><i class="ri-delete-bin-line"></i> Delete Account Permanently</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SECTION 4: JOBS LIST -->
+                <section id="sect-jobs" class="jobs-section">
+                    <!-- View Selector Header -->
+                    <div class="card table-selector-card">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="ri-table-line" style="font-size: 1.4rem; color: var(--primary);"></i>
+                            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 600;">Job List View Mode:</h3>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <select id="select-table-view" class="filter-select" style="min-width: 320px; font-weight: 500; font-size: 0.95rem; border-color: rgba(255,255,255,0.15); border-radius: 6px; padding: 8px 12px;">
+                                <option value="easy">Auto Applied (Easy Apply) -</option>
+                                <option value="linkedin_easy">Auto Applied (LinkedIn Easy Apply) -</option>
+                                <option value="comp">Scraped (Apply on Company Site) </option>
+                            </select>
+                            <button class="btn btn-danger btn-small" id="btn-clear-history" title="Clear all history"><i class="ri-delete-bin-3-line"></i> Clear History</button>
+                        </div>
+                    </div>
+
+                    <!-- TABLE 1: AUTO APPLIED (EASY APPLY) -->
+                    <div class="card jobs-table-card" id="easy-apply-card">
+                        <div class="card-header table-hdr">
+                            <h3><i class="ri-checkbox-circle-line" style="color: #10b981; margin-right: 8px;"></i> Auto Applied (Easy Apply) - <span id="easy-apply-count">0</span> Jobs</h3>
+                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <select id="select-publish-filter-easy" class="filter-select">
+                                    <option value="all">All Publish Dates</option>
+                                    <option value="today">Today / Just now</option>
+                                    <option value="1day">1 day ago</option>
+                                    <option value="week">Within 1 week</option>
+                                    <option value="month">Within 1 month</option>
+                                </select>
+                                <select id="select-applied-filter-easy" class="filter-select">
+                                    <option value="all">All Applied Dates</option>
+                                    <option value="today">Applied Today</option>
+                                    <option value="yesterday">Applied Yesterday</option>
+                                    <option value="week">Applied within 7 Days</option>
+                                </select>
+                                <button class="btn btn-secondary btn-small" id="btn-refresh-jobs-easy"><i class="ri-refresh-line"></i> Refresh</button>
+                            </div>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="jobs-table" id="jobs-data-table-easy">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Company</th>
+                                        <th>Location</th>
+                                        <th>Experience</th>
+                                        <th>Date of Publish</th>
+                                        <th>Date of Applied</th>
+                                        <th>Score</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jobs-table-body-easy">
+                                    <tr>
+                                        <td colspan="9" class="empty-table">No easy-apply applications logged yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TABLE 2: EXTERNAL JOBS (APPLY ON COMPANY SITE) -->
+                    <div class="card jobs-table-card" id="company-site-card" style="display: none;">
+                        <div class="card-header table-hdr">
+                            <h3><i class="ri-external-link-line" style="color: #f59e0b; margin-right: 8px;"></i> Scraped (Apply on Company Site) - <span id="company-site-count">0</span> Jobs</h3>
+                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <select id="select-publish-filter-comp" class="filter-select">
+                                    <option value="all">All Publish Dates</option>
+                                    <option value="today">Today / Just now</option>
+                                    <option value="1day">1 day ago</option>
+                                    <option value="week">Within 1 week</option>
+                                    <option value="month">Within 1 month</option>
+                                </select>
+                                <button class="btn btn-secondary btn-small" id="btn-refresh-jobs-comp"><i class="ri-refresh-line"></i> Refresh</button>
+                            </div>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="jobs-table" id="jobs-data-table-comp">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Company</th>
+                                        <th>Location</th>
+                                        <th>Experience</th>
+                                        <th>Date of Publish</th>
+                                        <th>Portal Info</th>
+                                        <th>Score</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jobs-table-body-comp">
+                                    <tr>
+                                        <td colspan="9" class="empty-table">No external company site listings logged yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 5: RESUME FORGE (TEMPLATES) -->
+                <section id="sect-templates" class="templates-section">
+                    <!-- Top Forge Bar: Health & Usage Stats -->
+                    <div class="card forge-top-bar" style="padding: 20px 24px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); flex-wrap: wrap; gap: 16px;">
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <!-- Resume Score Widget -->
+                            <div class="health-widget" style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.03); padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border-color);">
+                                <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(34,197,94,0.15); border: 2px solid var(--success); display: flex; align-items: center; justify-content: center; color: var(--success); font-weight: 700; font-size: 13px;" id="forge-health-score">92%</div>
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Resume Score</div>
+                                    <div style="font-size: 11px; color: var(--text-secondary);" id="forge-health-status">Ready for ATS Check</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Master Lock Indicator -->
+                            <div class="master-lock-badge" style="display: flex; align-items: center; gap: 6px; background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.3); color: var(--primary); padding: 6px 14px; border-radius: 50px; font-size: 12px; font-weight: 600;">
+                                <i class="ri-lock-2-line"></i> Master Profile
+                            </div>
+                        </div>
+
+                        <!-- Right Stats & Provider Select -->
+                        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                            <div class="usage-pill" style="font-size: 12px; color: var(--text-secondary); background: rgba(0,0,0,0.3); padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border-color);">
+                                AI Usage: <strong style="color: var(--text-primary);" id="forge-ai-cost">$0.0031</strong> (<span id="forge-ai-tokens">1,450</span> tokens)
+                            </div>
+                            <button class="btn btn-primary" id="btn-forge-optimize-open" style="padding: 8px 18px; font-size: 13px;"><i class="ri-sparkling-fill"></i> ✨ Enchant Resume</button>
+                        </div>
+                    </div>
+
+                    <!-- Main Resume Forge Navigation Tabs -->
+                    <div class="forge-nav-tabs" style="display: flex; gap: 10px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                        <button class="btn btn-secondary forge-tab-btn active" data-tab="profile-overview" id="tab-profile-overview"><i class="ri-checkbox-circle-line"></i> Profile Data</button>
+                        <button class="btn btn-secondary forge-tab-btn" data-tab="optimizer"><i class="ri-cpu-line"></i> AI Optimize</button>
+                        <button class="btn btn-secondary forge-tab-btn" data-tab="ats-checker"><i class="ri-shield-check-line"></i> ATS Checker</button>
+                        <button class="btn btn-secondary forge-tab-btn" data-tab="cover-letter"><i class="ri-file-text-line"></i> Cover Letter</button>
+                        <button class="btn btn-secondary forge-tab-btn" data-tab="interview-prep"><i class="ri-questionnaire-line"></i> Training Arena</button>
+                        <button class="btn btn-secondary forge-tab-btn" data-tab="versions"><i class="ri-history-line"></i> Loadouts</button>
+                        <button class="btn btn-secondary forge-tab-btn" data-tab="export"><i class="ri-download-cloud-line"></i> Export</button>
+                    </div>
+
+                    <!-- TAB 1: PROFILE OVERVIEW -->
+                    <div id="forge-tab-profile-overview" class="forge-tab-content active" style="display: block;">
+                        <div class="card" style="padding: 28px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                                <h3 style="font-size: 18px; font-weight: 700; color: #ffffff; margin: 0;"><i class="ri-checkbox-circle-fill" style="color: var(--success); font-size: 1.4rem; vertical-align: middle; margin-right: 6px;"></i> Profile Loaded Successfully</h3>
+                                <button type="button" class="btn btn-secondary btn-small" id="btn-goto-profile-edit"><i class="ri-user-settings-line"></i> Open Resume Profile</button>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                                <!-- Left side details -->
+                                <div style="display: flex; flex-direction: column; gap: 16px;">
+                                    <div style="background: rgba(255, 255, 255, 0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Candidate Name</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: #ffffff;" id="overview-name">-</div>
+                                    </div>
+                                    <div style="background: rgba(255, 255, 255, 0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Current Role & Company</div>
+                                        <div style="font-size: 15px; font-weight: 600; color: #ffffff;" id="overview-role">-</div>
+                                    </div>
+                                    <div style="background: rgba(255, 255, 255, 0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Total Experience</div>
+                                        <div style="font-size: 15px; font-weight: 600; color: #ffffff;" id="overview-experience">-</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Right side details -->
+                                <div style="display: flex; flex-direction: column; gap: 16px;">
+                                    <div style="background: rgba(255, 255, 255, 0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Domains & Expertise</div>
+                                        <div style="font-size: 14px; font-weight: 600; color: #ffffff; line-height: 1.5;" id="overview-domains">-</div>
+                                    </div>
+                                    
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                                        <div style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                                            <div style="font-size: 18px; font-weight: 700; color: var(--primary);" id="overview-skills-count">0</div>
+                                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Skills</div>
+                                        </div>
+                                        <div style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                                            <div style="font-size: 18px; font-weight: 700; color: var(--primary);" id="overview-projects-count">0</div>
+                                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Projects</div>
+                                        </div>
+                                        <div style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                                            <div style="font-size: 18px; font-weight: 700; color: var(--primary);" id="overview-certs-count">0</div>
+                                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Certificates</div>
+                                        </div>
+                                    </div>
+
+                                    <div style="background: rgba(34, 197, 94, 0.05); padding: 16px; border-radius: 8px; border: 1px solid rgba(34, 197, 94, 0.2); display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--success); font-weight: 600;">Resume Profile Health</div>
+                                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Calculated pre-optimization score</div>
+                                        </div>
+                                        <div style="font-size: 24px; font-weight: 800; color: var(--success);" id="overview-health-score">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- TAB 3: AI OPTIMIZER & DIFF -->
+                    <div id="forge-tab-optimizer" class="forge-tab-content" style="display: none;">
+                        <div class="card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); margin-bottom: 20px;">
+                            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px;"><i class="ri-magic-line" style="color: var(--primary);"></i> Paste Target Job Description</h3>
+                            <textarea id="optimizer-jd-input" rows="5" style="width: 100%; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: #fff; margin-bottom: 15px;" placeholder="Paste company job description here to trigger AI keyword extraction & bullet point re-writing..."></textarea>
+                            <button class="btn btn-primary" id="btn-run-optimization"><i class="ri-sparkling-fill"></i> ✨ Enchant & Generate Diff</button>
+                        </div>
+
+                        <!-- Diff Viewer Side-by-Side -->
+                        <div class="card" id="optimizer-diff-container" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); display: none;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                <h3 style="font-size: 16px; font-weight: 600;"><i class="ri-git-merge-line" style="color: var(--primary);"></i> Resume Enchantment Diff (Master vs. Temporary Preview)</h3>
+                                <button class="btn btn-secondary btn-small" id="btn-save-as-version"><i class="ri-save-3-line"></i> Save as Loadout</button>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <h4 style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase;">Master Loadout (Locked)</h4>
+                                    <div id="diff-master-summary" style="font-size: 13px; line-height: 1.6; color: var(--text-secondary);"></div>
+                                </div>
+                                <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <h4 style="font-size: 13px; color: var(--primary); margin-bottom: 10px; text-transform: uppercase;">Enchanted Resume (Diff Preview)</h4>
+                                    <div id="diff-optimized-summary" style="font-size: 13px; line-height: 1.6; color: var(--text-primary);"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Custom Package Downloads -->
+                        <div class="card" id="optimizer-downloads-card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); display: none; margin-top: 20px;">
+                            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px;"><i class="ri-download-cloud-line" style="color: var(--primary);"></i> Download Custom Application Assets</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">Get your AI-tailored resume and cover letter matching the pasted Job Description.</p>
+                            
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <div style="flex: 1; min-width: 250px; background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-primary);"><i class="ri-file-user-line" style="color: var(--primary);"></i> Custom Resume</h4>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button type="button" class="btn btn-primary btn-small" id="btn-opt-dl-resume-pdf" style="padding: 6px 12px;"><i class="ri-file-pdf-line"></i> PDF</button>
+                                        <button type="button" class="btn btn-secondary btn-small" id="btn-opt-dl-resume-docx" style="padding: 6px 12px;"><i class="ri-file-word-line"></i> DOCX</button>
+                                    </div>
+                                </div>
+                                <div style="flex: 1; min-width: 250px; background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+                                    <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-primary);"><i class="ri-file-text-line" style="color: var(--primary);"></i> Custom Cover Letter</h4>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button type="button" class="btn btn-primary btn-small" id="btn-opt-dl-cl-pdf" style="padding: 6px 12px;"><i class="ri-file-pdf-line"></i> PDF</button>
+                                        <button type="button" class="btn btn-secondary btn-small" id="btn-opt-dl-cl-docx" style="padding: 6px 12px;"><i class="ri-file-word-line"></i> DOCX</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: ATS CHECKER -->
+                    <div id="forge-tab-ats-checker" class="forge-tab-content" style="display: none;">
+                        <div class="card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                                <div>
+                                    <h3 style="font-size: 18px; font-weight: 700;"><i class="ri-dashboard-3-line" style="color: var(--primary);"></i> Internal ATS Evaluation Engine</h3>
+                                    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Proprietary keyword and experience scoring without third-party API dependencies.</p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="font-size: 32px; font-weight: 800; color: var(--success);" id="ats-overall-score-display">88%</span>
+                                    <div style="font-size: 11px; color: var(--text-secondary);">Overall Score</div>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; text-align: center;">
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--primary);" id="ats-kw-score">90%</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Keyword Match</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; text-align: center;">
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--primary);" id="ats-skills-score">85%</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Skills Match</div>
+                                </div>
+                                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; text-align: center;">
+                                    <div style="font-size: 20px; font-weight: 700; color: var(--primary);" id="ats-exp-score">90%</div>
+                                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Experience Match</div>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div style="background: rgba(34,197,94,0.05); border: 1px solid rgba(34,197,94,0.2); padding: 16px; border-radius: 8px;">
+                                    <h4 style="color: var(--success); font-size: 14px; margin-bottom: 10px;"><i class="ri-check-line"></i> Matched Keywords</h4>
+                                    <div id="ats-matched-list" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+                                </div>
+                                <div style="background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.2); padding: 16px; border-radius: 8px;">
+                                    <h4 style="color: var(--danger); font-size: 14px; margin-bottom: 10px;"><i class="ri-close-line"></i> Missing Keywords</h4>
+                                    <div id="ats-missing-list" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: COVER LETTER -->
+                    <div id="forge-tab-cover-letter" class="forge-tab-content" style="display: none;">
+                        <div class="card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                                <h3 style="font-size: 16px; font-weight: 600;"><i class="ri-file-text-line" style="color: var(--primary);"></i> AI Cover Letter Generator</h3>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-secondary btn-small" id="btn-copy-cover-letter"><i class="ri-file-copy-line"></i> Copy Text</button>
+                                    <button class="btn btn-secondary btn-small" id="btn-export-cover-latex"><i class="ri-code-s-slash-line"></i> Download LaTeX (.tex)</button>
+                                </div>
+                            </div>
+                            <div id="cover-letter-preview-box" style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); font-family: var(--font-sans); font-size: 14px; line-height: 1.7; white-space: pre-wrap; color: var(--text-primary);">
+Select a job or generate an enchanted resume to create a tailored cover letter.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 6: INTERVIEW PREP (TRAINING ARENA) -->
+                    <div id="forge-tab-interview-prep" class="forge-tab-content" style="display: none;">
+                        <div class="card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
+                            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;"><i class="ri-questionnaire-line" style="color: var(--primary);"></i> Training Arena -- Interview Challenges</h3>
+                            <div id="interview-questions-container" style="display: flex; flex-direction: column; gap: 16px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 7: VERSIONS (LOADOUTS) -->
+                    <div id="forge-tab-versions" class="forge-tab-content" style="display: none;">
+                        <div class="card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
+                            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px;"><i class="ri-history-line" style="color: var(--primary);"></i> Saved Resume Loadouts</h3>
+                            <div id="versions-list-container" style="display: flex; flex-direction: column; gap: 12px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 8: EXPORT -->
+                    <div id="forge-tab-export" class="forge-tab-content" style="display: none;">
+                        <div class="card" style="padding: 24px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); text-align: center;">
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;"><i class="ri-download-cloud-line" style="color: var(--primary);"></i> Export Center</h3>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">Download ATS-friendly PDF (no tables/no multi-columns), Word DOCX, LaTeX (.tex), JSON data, or Markdown.</p>
+                            
+                            <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+                                <button class="btn btn-primary" id="btn-export-pdf" style="padding: 12px 24px;"><i class="ri-file-pdf-line"></i> Download PDF</button>
+                                <button class="btn btn-secondary" id="btn-export-docx" style="padding: 12px 24px;"><i class="ri-file-word-line"></i> Download DOCX</button>
+                                <button class="btn btn-secondary" id="btn-export-latex" style="padding: 12px 24px;"><i class="ri-code-s-slash-line"></i> Download LaTeX (.tex)</button>
+                                <button class="btn btn-secondary" id="btn-export-json" style="padding: 12px 24px;"><i class="ri-code-s-slash-line"></i> Download JSON</button>
+                                <button class="btn btn-secondary" id="btn-export-md" style="padding: 12px 24px;"><i class="ri-markdown-line"></i> Copy Markdown</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Screenshot Modal Modal -->
+    <div class="modal-backdrop hidden" id="screenshot-modal">
+        <div class="screenshot-modal-content">
+            <div class="modal-header">
+                <h3>Application Submission Confirmation</h3>
+                <button class="btn-close-modal" id="btn-close-screenshot"><i class="ri-close-fill"></i></button>
+            </div>
+            <div class="modal-body">
+                <img id="screenshot-viewer" src="" alt="AutoApply Confirmation Screenshot">
+            </div>
+        </div>
+    </div>
+
+    <!-- Experience Details Modal -->
+    <div class="modal-backdrop hidden" id="experience-modal">
+        <div class="experience-modal-content">
+            <div class="modal-header">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h3 id="experience-modal-title" style="font-size: 18px; font-weight: 700; color: var(--text-primary);">Employment</h3>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">Details like job title, company name, etc. help employers understand your work</p>
+                </div>
+                <button type="button" class="btn-close-modal" id="btn-close-experience"><i class="ri-close-fill"></i></button>
+            </div>
+            <div class="modal-form-body">
+                <div class="form-group">
+                    <label style="font-weight: 500; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Is this your current employment? <span style="color: var(--danger);">*</span></label>
+                    <div class="radio-group-container">
+                        <label class="radio-option">
+                            <input type="radio" name="modal-exp-current" value="yes" checked>
+                            <span>Yes</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="modal-exp-current" value="no">
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 10px;">
+                    <label style="font-weight: 500; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Employment type <span style="color: var(--danger);">*</span></label>
+                    <div class="radio-group-container">
+                        <label class="radio-option">
+                            <input type="radio" name="modal-exp-type" value="Full-time" checked>
+                            <span>Full-time</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="modal-exp-type" value="Internship">
+                            <span>Internship</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal-exp-title">Designation / Job Title <span style="color: var(--danger);">*</span></label>
+                        <input type="text" id="modal-exp-title" placeholder="Type your designation" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-exp-company">Company Name <span style="color: var(--danger);">*</span></label>
+                        <input type="text" id="modal-exp-company" placeholder="Type your organization" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Joining Date <span style="color: var(--danger);">*</span></label>
+                        <div class="date-dropdowns">
+                            <select id="modal-exp-join-month" required>
+                                <option value="" disabled selected>Select Month</option>
+                                <option value="Jan">Jan</option>
+                                <option value="Feb">Feb</option>
+                                <option value="Mar">Mar</option>
+                                <option value="Apr">Apr</option>
+                                <option value="May">May</option>
+                                <option value="Jun">Jun</option>
+                                <option value="Jul">Jul</option>
+                                <option value="Aug">Aug</option>
+                                <option value="Sep">Sep</option>
+                                <option value="Oct">Oct</option>
+                                <option value="Nov">Nov</option>
+                                <option value="Dec">Dec</option>
+                            </select>
+                            <select id="modal-exp-join-year" required>
+                                <option value="" disabled selected>Select Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group" id="modal-exp-end-container" style="display: none;">
+                        <label>Worked Till <span style="color: var(--danger);">*</span></label>
+                        <div class="date-dropdowns">
+                            <select id="modal-exp-end-month">
+                                <option value="" disabled selected>Select Month</option>
+                                <option value="Jan">Jan</option>
+                                <option value="Feb">Feb</option>
+                                <option value="Mar">Mar</option>
+                                <option value="Apr">Apr</option>
+                                <option value="May">May</option>
+                                <option value="Jun">Jun</option>
+                                <option value="Jul">Jul</option>
+                                <option value="Aug">Aug</option>
+                                <option value="Sep">Sep</option>
+                                <option value="Oct">Oct</option>
+                                <option value="Nov">Nov</option>
+                                <option value="Dec">Dec</option>
+                            </select>
+                            <select id="modal-exp-end-year">
+                                <option value="" disabled selected>Select Year</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal-exp-client">Client Name <span style="font-weight:400; color: var(--text-muted);">(optional)</span></label>
+                        <input type="text" id="modal-exp-client" placeholder="e.g. Citibank, Walmart">
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-exp-domain">Domain Name <span style="font-weight:400; color: var(--text-muted);">(optional)</span></label>
+                        <input type="text" id="modal-exp-domain" placeholder="e.g. BFSI, Retail">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal-exp-salary">Current Annual Salary <span style="color: var(--danger);">*</span></label>
+                        <div class="salary-input-group">
+                            <select id="modal-exp-salary-currency" style="width: 80px;">
+                                <option value="₹">₹</option>
+                                <option value="$">$</option>
+                            </select>
+                            <input type="text" id="modal-exp-salary" placeholder="e.g. 8,70,000" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-exp-notice">Notice Period <span style="color: var(--danger);">*</span></label>
+                        <select id="modal-exp-notice" required>
+                            <option value="" disabled selected>Select notice period</option>
+                            <option value="15 Days">15 Days</option>
+                            <option value="30 Days">30 Days</option>
+                            <option value="45 Days">45 Days</option>
+                            <option value="60 Days">60 Days</option>
+                            <option value="90 Days">90 Days</option>
+                            <option value="Serving Notice Period">Serving Notice Period</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-exp-skills">Skills Used <span style="color: var(--danger);">*</span></label>
+                    <input type="text" id="modal-exp-skills" placeholder="Add skills (comma separated, e.g. Playwright, Java, API Testing)" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="modal-exp-details">Job Profile / Project Details <span style="color: var(--danger);">*</span></label>
+                    <textarea id="modal-exp-details" rows="4" placeholder="Describe project requirements, tech stack used, accomplishments..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-experience" style="padding: 10px 20px;">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-save-experience" style="padding: 10px 24px; background-color: var(--primary);">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Domain Experience Modal -->
+    <div class="modal-backdrop hidden" id="domain-modal" style="display: flex; justify-content: center; align-items: center; z-index: 100000;">
+        <div class="experience-modal-content" style="max-width: 500px;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h3 id="domain-modal-title" style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0;">Add Domain</h3>
+                    <p style="font-size: 12px; color: var(--text-muted); margin: 0;">Specify working domain and years of experience</p>
+                </div>
+                <button type="button" class="btn-close-modal" id="btn-close-domain"><i class="ri-close-fill"></i></button>
+            </div>
+            <div class="modal-form-body" style="padding: 20px; gap: 15px; display: flex; flex-direction: column;">
+                <div class="form-group">
+                    <label for="modal-domain-name" style="font-weight: 500; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Domain Name <span style="color: var(--danger);">*</span></label>
+                    <input type="text" id="modal-domain-name" placeholder="e.g. BFSI, Retail, Healthcare" style="width: 100%;" required>
+                </div>
+                <div class="form-group">
+                    <label for="modal-domain-years" style="font-weight: 500; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Years of Experience <span style="color: var(--danger);">*</span></label>
+                    <select id="modal-domain-years" style="width: 100%;" required>
+                        <option value="" disabled selected>Select years of experience</option>
+                        <option value="0">0 Years (No experience)</option>
+                        <option value="0.5">0.5 Years</option>
+                        <option value="1">1 Year</option>
+                        <option value="1.5">1.5 Years</option>
+                        <option value="2">2 Years</option>
+                        <option value="2.5">2.5 Years</option>
+                        <option value="3">3 Years</option>
+                        <option value="3.5">3.5 Years</option>
+                        <option value="4">4 Years</option>
+                        <option value="4.5">4.5 Years</option>
+                        <option value="5">5 Years</option>
+                        <option value="6">6 Years</option>
+                        <option value="7">7 Years</option>
+                        <option value="8">8 Years</option>
+                        <option value="9">9 Years</option>
+                        <option value="10">10+ Years</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer" style="padding: 15px 20px; display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-domain" style="padding: 10px 20px;">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-save-domain" style="padding: 10px 24px; background-color: var(--primary);">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Config / Demo Modal -->
+    <div class="modal-backdrop hidden" id="google-config-modal" style="display: flex; justify-content: center; align-items: center; z-index: 100000;">
+        <div class="google-modal-content">
+            <div class="modal-header" style="padding: 20px 20px 10px 20px; border-bottom: none; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0;">Google Sign-In Setup</h3>
+                </div>
+                <button type="button" class="btn-close-modal" id="btn-close-google-config" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px;"><i class="ri-close-fill"></i></button>
+            </div>
+            <div class="modal-form-body" style="padding: 20px; gap: 15px;">
+                <div style="background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.2); padding: 15px; border-radius: var(--radius-sm); margin-bottom: 20px; font-size: 13px; line-height: 1.5; color: var(--text-primary); display: flex; gap: 10px; align-items: flex-start;">
+                    <i class="ri-information-line" style="color: var(--primary); font-size: 20px; margin-top: -2px;"></i>
+                    <div style="min-width: 0; flex: 1;">
+                        To enable the live, official Google Sign-In button, please configure the Client ID in your <strong>.env</strong> file:
+                        <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 6px; margin-top: 8px; font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--border-color); color: #cbd5e1; user-select: all; overflow-x: auto; word-break: break-all; white-space: pre-wrap;">
+                            GOOGLE_CLIENT_ID=your_client_id.apps.googleusercontent.com
+                        </div>
+                        <div style="margin-top: 6px; font-size: 11px; color: var(--text-secondary);">
+                            After updating the file, restart your python automation dashboard server.
+                        </div>
+                    </div>
+                </div>
+                
+                <h4 style="margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);">Fast Demo Simulation</h4>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px; line-height: 1.5;">
+                    Simulate a Google account login right now by entering a test email address below. A new profile will be auto-generated for testing.
+                </p>
+                
+                <div class="form-group">
+                    <label for="google-demo-email" style="font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: block;">Simulated Google Email</label>
+                    <input type="email" id="google-demo-email" value="google_demo@example.com" placeholder="e.g. mock.user@gmail.com" style="width: 100%; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 14px; outline: none; transition: var(--transition);">
+                </div>
+                
+                <div id="google-demo-error" class="login-error hidden" style="margin-top: 15px;"></div>
+            </div>
+            <div class="modal-footer" style="padding: 15px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; background: rgba(0,0,0,0.15); border-bottom-left-radius: var(--radius-lg); border-bottom-right-radius: var(--radius-lg);">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-google-demo" style="padding: 10px 20px;">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-submit-google-demo" style="padding: 10px 24px; background-color: var(--primary);">Proceed to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Resume Preview Modal -->
+    <div class="modal-backdrop hidden" id="preview-modal" style="position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0);">
+        <div class="preview-modal-content" id="preview-modal-inner" style="position: fixed; inset: 0; background: var(--bg-surface); display: flex; flex-direction: column; overflow: hidden;">
+            <div class="modal-header" id="preview-modal-header" style="padding: 12px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.15); flex-shrink: 0;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <h3 style="font-size: 16px; font-weight: 700; color: #ffffff; margin: 0;" id="preview-modal-title">Resume Live Preview</h3>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin: 0;">ATS-friendly typesetting generated completely in-app.</p>
+                    </div>
+                </div>
+                <!-- Preview Mode Tabs -->
+                <div style="display: flex; background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 2px;">
+                    <button class="preview-mode-tab active" id="tab-preview-desktop" style="background: var(--primary); border: none; color: #ffffff; padding: 5px 12px; border-radius: var(--radius-xs); font-size: 12px; cursor: pointer; transition: all 0.2s; font-weight: 500;">Desktop</button>
+                    <button class="preview-mode-tab" id="tab-preview-print" style="background: transparent; border: none; color: var(--text-secondary); padding: 5px 12px; border-radius: var(--radius-xs); font-size: 12px; cursor: pointer; transition: all 0.2s;">Print</button>
+                    <button class="preview-mode-tab" id="tab-preview-ats" style="background: transparent; border: none; color: var(--text-secondary); padding: 5px 12px; border-radius: var(--radius-xs); font-size: 12px; cursor: pointer; transition: all 0.2s;">ATS Parser</button>
+                </div>
+                <!-- Controls -->
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-primary btn-small" id="btn-preview-dl-pdf" style="padding: 6px 12px;"><i class="ri-file-pdf-line"></i> Download PDF</button>
+                    <button class="btn btn-secondary btn-small" id="btn-preview-dl-docx" style="padding: 6px 12px;"><i class="ri-file-word-line"></i> Download DOCX</button>
+                    <button type="button" class="btn-close-modal" id="btn-close-preview" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px; margin-left: 10px; min-width: 20px; min-height: 20px;"><i class="ri-close-fill"></i></button>
+                </div>
+            </div>
+            <div class="modal-body" style="flex: 1; padding: 0; background: #525659; position: relative; overflow: hidden; min-height: 0; max-height: none !important;">
+                <iframe id="preview-iframe" src="" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; transition: filter 0.3s ease; display: block;"></iframe>
+                <div id="preview-ats-container" class="hidden" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 25px; overflow-y: auto; background: #0c0a09; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: #4ade80; text-align: left; user-select: text;">
+                    <div style="color: #78716c; font-size: 12px; margin-bottom: 15px; border-bottom: 1px dashed #292524; padding-bottom: 8px;">[ATS PARSER PLAIN TEXT EXTRACTION SIMULATOR - NO DESIGN, RAW READABILITY SCAN]</div>
+                    <pre id="preview-ats-text" style="margin: 0; white-space: pre-wrap; font-family: var(--font-mono);"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="/static/index.js?v=26"></script>
+</body>
+</html>

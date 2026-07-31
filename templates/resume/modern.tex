@@ -1,0 +1,95 @@
+%-------------------------
+% QuestForge ATS Optimized Resume Template - Modern
+% Compiler: pdfLaTeX
+%-------------------------
+
+\documentclass[9pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+
+\usepackage[
+a4paper,
+top=0.30in,
+bottom=0.30in,
+left=0.45in,
+right=0.45in
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{multicol}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\definecolor{accent}{HTML}{1A4E8C}
+\definecolor{muted}{HTML}{555555}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}
+{\small\bfseries\color{accent}}
+{}
+{0em}
+{}
+[\vspace{-4pt}\color{accent}\rule{\linewidth}{0.5pt}]
+
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+\setlist[itemize]{
+leftmargin=1.1em,
+itemsep=1pt,
+topsep=1pt,
+parsep=0pt
+}
+
+\newcommand{\job}[4]{
+\vspace{2pt}
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+{\textbf{#1}} &
+{\small\textbf{#4}}
+\\
+{\small\textbf{\textit{#2}} \;|\; #3} &
+\end{tabularx}
+\vspace{-6pt}
+}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{accent} ((first_name)) ((last_name))}
+\vspace{3pt}
+{\small\bfseries ((target_role))}
+\vspace{5pt}
+{\footnotesize ((current_location)) \textbar\ ((mobile)) \textbar\ ((email))}
+\vspace{2pt}
+{\footnotesize ((linkedin)) \textbar\ ((github))}
+\vspace{2pt}
+{\footnotesize\color{muted} ((notes))}
+\end{center}
+
+\vspace{-10pt}
+
+\section{Professional Summary}
+((summary))
+
+\section{Professional Experience}
+((experience))
+
+\section{Technical Skills}
+((skills))
+
+\section{Certifications}
+((certifications))
+
+\section{Education}
+((education))
+
+\section{Languages}
+((languages))
+
+\end{document}

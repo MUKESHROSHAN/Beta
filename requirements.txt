@@ -1,0 +1,26 @@
+playwright>=1.48.0
+fastapi>=0.110.0
+uvicorn>=0.28.0
+streamlit>=1.32.0
+pydantic>=2.6.0
+sqlmodel>=0.0.16
+openai>=1.14.0
+loguru>=0.7.2
+python-dotenv>=1.0.1
+apscheduler>=3.10.4
+pandas>=2.2.0
+openpyxl>=3.1.2
+fpdf2>=2.7.8
+jinja2>=3.1.3
+requests>=2.31.0
+beautifulsoup4>=4.12.3
+typer[all]>=0.9.0
+pytest>=8.1.0
+pytest-asyncio>=0.23.5
+python-multipart>=0.0.9
+cryptography>=42.0.0
+pypdf>=4.0.0
+slowapi>=0.1.9
+psutil>=5.9.0
+# Fix #3: Local Google JWT verification — eliminates external tokeninfo HTTP call on every login
+google-auth>=2.29.0

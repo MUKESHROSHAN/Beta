@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestForge Admin Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+    <!-- ChartJS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/index.css?v=1.0.4">
+    <link rel="stylesheet" href="/static/admin.css">
+</head>
+
+<body>
+    <!-- Login Screen Overlay (Admin/Super Admin only) -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div class="login-header">
+                <svg class="login-logo-svg" width="60" height="60" viewBox="0 0 100 100" fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    style="margin-bottom: 12px; filter: drop-shadow(0 0 15px rgba(168, 85, 247, 0.75));">
+                    <path d="M50 10 L50 90 L38 62 L10 50 L38 38 Z" fill="#e9d5ff" stroke="#ffffff" stroke-width="1.5" />
+                    <path d="M50 10 L50 90 L62 62 L90 50 L62 38 Z" fill="#a855f7" stroke="#d8b4fe" stroke-width="1.5" />
+                </svg>
+                <h2 class="logo-text"><span style="color: #ffffff; font-weight: 800;">Quest</span> <span
+                        style="color: var(--primary); font-weight: 800;">Forge</span> <span
+                        style="font-size: 14px; font-weight: 400; color: var(--text-secondary); display: block; margin-top: 4px;">Admin
+                        Control Center</span></h2>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Admin Username</label>
+                    <input type="text" id="login-username" placeholder="admin" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="admin" required>
+                </div>
+                <button type="submit" class="btn btn-primary"
+                    style="width: 100%; justify-content: center; font-weight: 600;">Authenticate</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Admin Shell Layout -->
+    <div class="app-layout" style="display: none;" id="admin-shell">
+        <aside class="app-sidebar" style="border-right: 1px solid var(--border-color); background: #070c14;">
+            <div class="sidebar-brand">
+                <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 10 L50 90 L38 62 L10 50 L38 38 Z" fill="#e9d5ff" stroke="#ffffff" stroke-width="1.5" />
+                    <path d="M50 10 L50 90 L62 62 L90 50 L62 38 Z" fill="#a855f7" stroke="#d8b4fe" stroke-width="1.5" />
+                </svg>
+                <span class="brand-text">Quest<span style="color: var(--primary);">Forge</span><span
+                        style="font-size: 10px; color: var(--text-muted); margin-left: 5px; font-weight: normal; vertical-align: top;">Admin</span></span>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="#dashboard" class="menu-item active" id="menu-dashboard"><i class="ri-dashboard-line"></i>
+                    Dashboard</a>
+                <a href="#users" class="menu-item" id="menu-users"><i class="ri-user-settings-line"></i> Users <span id="menu-users-pending-badge" style="background: #f59e0b; color: #fff; margin-left: 8px; padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: 600; display: none;">0</span></a>
+                <a href="#subscriptions" class="menu-item" id="menu-subscriptions"><i class="ri-vip-diamond-line"></i>
+                    Subscriptions</a>
+                <a href="#revenue" class="menu-item" id="menu-revenue"><i class="ri-money-dollar-circle-line"></i>
+                    Revenue</a>
+                <a href="#ai-analytics" class="menu-item" id="menu-ai-analytics"><i class="ri-cpu-line"></i> AI
+                    Analytics</a>
+                <a href="#resume-forge" class="menu-item" id="menu-resume-forge"><i class="ri-file-pdf-line"></i> Resume
+                    Forge</a>
+                <a href="#job-analytics" class="menu-item" id="menu-job-analytics"><i class="ri-briefcase-line"></i> Job
+                    Analytics</a>
+                <a href="#quest-scheduler" class="menu-item" id="menu-quest-scheduler"><i class="ri-time-line"></i>
+                    Quest Scheduler</a>
+                <a href="#portals" class="menu-item" id="menu-portals"><i class="ri-global-line"></i> Portals</a>
+                <a href="#system-health" class="menu-item" id="menu-system-health"><i class="ri-heart-pulse-line"></i>
+                    System Health</a>
+                <a href="#audit-logs" class="menu-item" id="menu-audit-logs"><i class="ri-file-list-3-line"></i> Audit
+                    Logs</a>
+                <a href="#settings" class="menu-item" id="menu-settings"><i class="ri-settings-4-line"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer" style="padding: 15px; border-top: 1px solid var(--border-color);">
+                <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">Authenticated Admin</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span id="admin-display-name" style="font-weight: 600; color: #fff; font-size: 13px;">Super
+                        Admin</span>
+                    <button id="btn-logout" title="Sign Out"
+                        style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 18px;"><i
+                            class="ri-logout-box-r-line"></i></button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <header class="app-header" style="border-bottom: 1px solid var(--border-color); background: #070c14;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h1 class="page-title" id="page-title-heading">Mission Dashboard</h1>
+                </div>
+
+                <div class="header-badges" style="display: flex; gap: 12px; align-items: center;">
+                    <div id="pending-approvals-header-badge" class="header-badge"
+                        style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); padding: 8px 16px; border-radius: 50px; display: none; align-items: center; gap: 6px; font-size: 13px; color: #f59e0b; font-weight: 600;">
+                        <i class="ri-error-warning-line"></i> <span id="header-pending-count">0</span> Pending Approval
+                    </div>
+                    <div id="admin-badge" class="header-badge"
+                        style="background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.3); padding: 8px 16px; border-radius: 50px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--primary); font-weight: 600;">
+                        <i class="ri-vip-crown-2-line"></i> <span id="admin-role-badge">Super Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-scroll-container">
+                <!-- Section: Dashboard Overview -->
+                <section id="sect-dashboard" class="content-section active">
+                    <!-- KPI Cards Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: rgba(168, 85, 247, 0.1); color: var(--primary);"><i
+                                    class="ri-user-line"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Total Users</span>
+                                <h3 class="kpi-value" id="kpi-total-users">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;"><span
+                                    class="kpi-label" style="display:none">Active</span><i
+                                    class="ri-user-follow-line"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Active Today</span>
+                                <h3 class="kpi-value" id="kpi-active-users">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;"><i
+                                    class="ri-wallet-3-line"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Monthly Revenue</span>
+                                <h3 class="kpi-value" id="kpi-monthly-rev">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;"><i
+                                    class="ri-cpu-line"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">AI Requests</span>
+                                <h3 class="kpi-value" id="kpi-ai-reqs">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h4>Daily Signups</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-signups"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Monthly Revenue Growth</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-revenue"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h4>AI Usage by Feature</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-ai-usage"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Job Scrape & Apply Flow</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-quest-executions"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Resource Usage -->
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: #fff;">System Operational Status</h3>
+                    <div class="system-resources-grid">
+                        <div class="resource-card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                                <span>CPU Usage</span>
+                                <span id="sys-cpu-val">--</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="sys-cpu-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="resource-card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                                <span>Memory Usage</span>
+                                <span id="sys-mem-val">--</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="sys-mem-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="resource-card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                                <span>Disk Space</span>
+                                <span id="sys-disk-val">--</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="sys-disk-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: User Management -->
+                <section id="sect-users" class="content-section">
+                    <!-- Beta Access Pending Approval Requests Card -->
+                    <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: var(--radius-md); padding: 20px; margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div>
+                                <h3 style="color: #c084fc; font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px;">
+                                    <i class="ri-checkbox-circle-line"></i> Beta Access Pending Approval Requests
+                                </h3>
+                                <p style="color: var(--text-secondary); font-size: 12px; margin: 4px 0 0 0;">Review and approve newly registered user accounts to grant application access.</p>
+                            </div>
+                            <span id="pending-users-badge" class="badge" style="background: #a855f7; color: #fff; padding: 4px 10px; font-size: 12px; font-weight: 600;">0 Pending</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>User ID</th>
+                                        <th>Username</th>
+                                        <th>Beta Access Code</th>
+                                        <th>Signup Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pending-users-table-body">
+                                    <tr><td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 15px; font-style: italic;">Loading pending access requests...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; gap: 15px; flex-wrap: wrap;">
+                        <div style="display:flex; gap:10px; flex: 1; max-width: 500px;">
+                            <input type="text" id="users-search-input" placeholder="Search users by username..."
+                                style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm); flex: 1;">
+                            <button id="btn-search-users" class="btn btn-primary"><i
+                                    class="ri-search-line"></i></button>
+                        </div>
+                        <div>
+                            <select id="filter-user-role"
+                                style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm);">
+                                <option value="">All Roles</option>
+                                <option value="User">User</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Super Admin">Super Admin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Username</th>
+                                    <th>Plan</th>
+                                    <th>Status</th>
+                                    <th>Role</th>
+                                    <th>Country</th>
+                                    <th>Signup Date</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- User rows populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Subscriptions -->
+                <section id="sect-subscriptions" class="content-section">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Starter Active</span>
+                                <h3 id="sub-starter-count" class="kpi-value">0</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Professional Active</span>
+                                <h3 id="sub-prof-count" class="kpi-value">0</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Enterprise Active</span>
+                                <h3 id="sub-enter-count" class="kpi-value">0</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Churn Rate</span>
+                                <h3 id="sub-churn" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;" class="charts-grid">
+                        <div class="chart-card">
+                            <h4>Subscription Growth Rate</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-sub-growth"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card"
+                            style="display: flex; flex-direction: column; justify-content: center; background: var(--bg-surface); padding: 25px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+                            <h4>Plan Distribution</h4>
+                            <div
+                                style="display:flex; justify-content:space-between; margin-top:20px; border-bottom: 1px solid var(--border-color); padding-bottom:10px;">
+                                <span>Trial Users</span>
+                                <span id="sub-trial-val" style="font-weight:600; color:#fff;">--</span>
+                            </div>
+                            <div
+                                style="display:flex; justify-content:space-between; margin-top:10px; border-bottom: 1px solid var(--border-color); padding-bottom:10px;">
+                                <span>Expired Accounts</span>
+                                <span id="sub-expired-val" style="font-weight:600; color:#fff;">--</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                                <span>Conversion Rate</span>
+                                <span id="sub-conv-val" style="font-weight:600; color:var(--primary);">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Revenue Dashboard -->
+                <section id="sect-revenue" class="content-section">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">MRR (Monthly Recurring)</span>
+                                <h3 id="rev-mrr" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">ARR (Annualized)</span>
+                                <h3 id="rev-arr" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Today's Sales</span>
+                                <h3 id="rev-today" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Net Sales</span>
+                                <h3 id="rev-net" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;" class="charts-grid">
+                        <div class="chart-card">
+                            <h4>Plan Distribution</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-rev-plans"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h4>Revenue by Country</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-rev-countries"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: AI Analytics -->
+                <section id="sect-ai-analytics" class="content-section">
+                    <div class="kpi-grid" style="margin-bottom: 25px;">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Avg Cost per Request</span>
+                                <h3 id="ai-kpi-cost" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Avg Response Latency</span>
+                                <h3 id="ai-kpi-latency" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Total Requests</span>
+                                <h3 id="ai-kpi-total-requests" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Success Rate</span>
+                                <h3 id="ai-kpi-success-rate" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Total Tokens</span>
+                                <h3 id="ai-kpi-total-tokens" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Log ID</th>
+                                    <th>User ID</th>
+                                    <th>Provider</th>
+                                    <th>Model</th>
+                                    <th>Feature</th>
+                                    <th>Tokens Used</th>
+                                    <th>Cost (USD)</th>
+                                    <th>Latency</th>
+                                    <th>Status</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ai-table-body">
+                                <!-- AI usage entries -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Resume Forge -->
+                <section id="sect-resume-forge" class="content-section">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Resumes Compiled</span>
+                                <h3 id="res-kpi-count" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">ATS Audits Done</span>
+                                <h3 id="res-kpi-ats" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Cover Letters Gen</span>
+                                <h3 id="res-kpi-covers" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Interviews Prep Questions</span>
+                                <h3 id="res-kpi-questions" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 30px;" class="charts-grid">
+                        <div class="chart-card">
+                            <h4>LaTeX Resume Templates Popularity</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-res-templates"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Job Analytics -->
+                <section id="sect-job-analytics" class="content-section">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Scraped Listings</span>
+                                <h3 id="job-kpi-scraped" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">ATS Matched</span>
+                                <h3 id="job-kpi-matched" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Auto Applied</span>
+                                <h3 id="job-kpi-applied" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Success Rate</span>
+                                <h3 id="job-kpi-success" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:30px;" class="charts-grid">
+                        <div class="chart-card">
+                            <h4>Scraped vs Applied Breakdown</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-job-portals"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Quest Scheduler -->
+                <section id="sect-quest-scheduler" class="content-section">
+                    <div class="kpi-grid" style="margin-bottom: 25px;">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Active Schedulers</span>
+                                <h3 id="sched-kpi-active" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Disabled Schedulers</span>
+                                <h3 id="sched-kpi-disabled" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Daemon Status</span>
+                                <h3 id="sched-kpi-daemon" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Next Scheduled Run</span>
+                                <h3 id="sched-kpi-next-run" class="kpi-value"
+                                    style="font-size: 1.1rem; line-height: 1.8;">--</h3>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <span class="kpi-label">Avg Execution Time</span>
+                                <h3 id="sched-kpi-avg-time" class="kpi-value">--</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Quest ID</th>
+                                    <th>User ID</th>
+                                    <th>Status</th>
+                                    <th>Jobs Scraped</th>
+                                    <th>Jobs Applied</th>
+                                    <th>Error details</th>
+                                    <th>Started At</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sched-table-body">
+                                <!-- scheduler execution logs -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Portals -->
+                <section id="sect-portals" class="content-section">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Portal Name</th>
+                                    <th>Configured</th>
+                                    <th>Enabled</th>
+                                    <th>Last Sync</th>
+                                    <th>Success Rate</th>
+                                    <th>Failed Logins</th>
+                                    <th>Avg Runtime</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portals-table-body">
+                                <!-- portal health statuses -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: System Health -->
+                <section id="sect-system-health" class="content-section">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>API Gateways</th>
+                                    <th>Database Connection</th>
+                                    <th>Redis Cluster</th>
+                                    <th>Jobs Queue</th>
+                                    <th>Disk Space</th>
+                                    <th>CPU Load</th>
+                                    <th>Memory Load</th>
+                                </tr>
+                            </thead>
+                            <tbody id="health-table-body">
+                                <!-- health status logs -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Audit Logs -->
+                <section id="sect-audit-logs" class="content-section">
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; gap: 15px; flex-wrap: wrap;">
+                        <div style="display:flex; gap:10px; flex: 1; max-width: 500px;">
+                            <input type="text" id="audit-search-input" placeholder="Search audit logs..."
+                                style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px 14px; border-radius: var(--radius-sm); flex: 1;">
+                            <button id="btn-search-audit" class="btn btn-primary"><i
+                                    class="ri-search-line"></i></button>
+                        </div>
+                        <div>
+                            <button id="btn-export-csv" class="btn btn-secondary"
+                                style="border-color: var(--primary); color: var(--primary);"><i
+                                    class="ri-download-line"></i> Export CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Log ID</th>
+                                    <th>User ID</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>IP Address</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-table-body">
+                                <!-- audit logs populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Settings -->
+                <section id="sect-settings" class="content-section">
+                    <form id="settings-form">
+                        <div class="settings-grid">
+                            <!-- Card 1: AI Provider Keys & Models -->
+                            <div class="settings-card" style="grid-column: span 2;">
+                                <h3><i class="ri-cpu-line"></i> Global AI Provider Configuration</h3>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div class="form-group">
+                                        <label for="set-gemini-key">Gemini API Key</label>
+                                        <input type="password" id="set-gemini-key" placeholder="••••••••••••••••"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-openai-key">OpenAI API Key</label>
+                                        <input type="password" id="set-openai-key" placeholder="••••••••••••••••"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-claude-key">Claude API Key</label>
+                                        <input type="password" id="set-claude-key" placeholder="••••••••••••••••"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-deepseek-key">DeepSeek API Key</label>
+                                        <input type="password" id="set-deepseek-key" placeholder="••••••••••••••••"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-priority">Priority Order (JSON Array)</label>
+                                        <input type="text" id="set-priority" placeholder='["gemini", "openai"]'
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-primary-model">Primary Model</label>
+                                        <input type="text" id="set-primary-model" placeholder="gemini-3.5-flash"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-fallback-model">Fallback Model</label>
+                                        <input type="text" id="set-fallback-model" placeholder="gpt-4o-mini"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div class="form-group"
+                                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <div>
+                                            <label for="set-temperature">Temperature</label>
+                                            <input type="number" id="set-temperature" step="0.1" min="0" max="2"
+                                                placeholder="0.3"
+                                                style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div>
+                                            <label for="set-max-tokens">Max Tokens</label>
+                                            <input type="number" id="set-max-tokens" placeholder="2048"
+                                                style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Email Alerts & SMTP -->
+                            <div class="settings-card">
+                                <h3><i class="ri-mail-send-line"></i> Email Alerts & SMTP</h3>
+                                <div class="form-group">
+                                    <label for="set-smtp-host">SMTP Host</label>
+                                    <input type="text" id="set-smtp-host" placeholder="smtp.gmail.com"
+                                        style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                </div>
+                                <div class="form-group"
+                                    style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                                    <div>
+                                        <label for="set-smtp-port">Port</label>
+                                        <input type="number" id="set-smtp-port" placeholder="587"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div>
+                                        <label for="set-smtp-sender">Sender Email</label>
+                                        <input type="text" id="set-smtp-sender" placeholder="alerts@questforge.io"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="set-smtp-password">Sender Password</label>
+                                    <input type="password" id="set-smtp-password" placeholder="••••••••••••••••"
+                                        style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="set-smtp-recipient">Admin Recipient Email</label>
+                                    <input type="text" id="set-smtp-recipient" placeholder="admin@questforge.io"
+                                        style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Subscription Plans -->
+                            <div class="settings-card" style="grid-column: span 2;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                                    <h3><i class="ri-vip-diamond-line"></i> Subscription Plans & Tier Limits</h3>
+                                </div>
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 15px;">Customize monthly pricing ($) and feature usage limits for each subscription tier.</p>
+
+                                <!-- Subscription Enforcement Toggle Banner -->
+                                <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); padding: 14px 18px; border-radius: var(--radius-md); margin-bottom: 20px;">
+                                    <div>
+                                        <strong style="color: #c084fc; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                                            <i class="ri-shield-keyhole-line"></i> Subscription Tier Limit Enforcement Mode
+                                        </strong>
+                                        <span style="color: var(--text-secondary); font-size: 12px; display: block; margin-top: 3px;">
+                                            Toggle between <strong>Enforced Limits Mode</strong> (restricts users by tier limits) and <strong>Unlimited Mode</strong> (disables all restrictions globally).
+                                        </span>
+                                    </div>
+                                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; background: var(--bg-surface); padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border-color); user-select: none;">
+                                        <input type="checkbox" id="flag-subscription-limits" style="transform: scale(1.3); cursor: pointer;">
+                                        <span id="sub-limits-status-label" style="font-weight: 700; font-size: 13px; color: #4ade80;">LIMITS ENABLED</span>
+                                    </label>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                                    <!-- 🌱 Explorer Card (Free) -->
+                                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+                                            <h4 style="margin: 0; color: #4ade80; font-size: 1.05rem;">🌱 Explorer (Free)</h4>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-explorer-price" style="font-size: 12px;">Price ($/month)</label>
+                                            <input type="number" id="plan-explorer-price" placeholder="0" value="0" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-explorer-resumes" style="font-size: 12px;">Resumes Limit</label>
+                                            <input type="number" id="plan-explorer-resumes" placeholder="1" value="1" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-explorer-aireq" style="font-size: 12px;">AI Requests Limit</label>
+                                            <input type="number" id="plan-explorer-aireq" placeholder="20" value="20" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label for="plan-explorer-jobs" style="font-size: 12px;">Jobs Search Limit</label>
+                                            <input type="number" id="plan-explorer-jobs" placeholder="10" value="10" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                    </div>
+
+                                    <!-- ⚡ Starter Plan Card -->
+                                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+                                            <h4 style="margin: 0; color: #38bdf8; font-size: 1.05rem;">⚡ Starter</h4>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-starter-price" style="font-size: 12px;">Price ($/month)</label>
+                                            <input type="number" id="plan-starter-price" placeholder="19" value="19" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-starter-resumes" style="font-size: 12px;">Resumes Limit</label>
+                                            <input type="number" id="plan-starter-resumes" placeholder="5" value="5" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-starter-aireq" style="font-size: 12px;">AI Requests Limit</label>
+                                            <input type="number" id="plan-starter-aireq" placeholder="100" value="100" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label for="plan-starter-jobs" style="font-size: 12px;">Jobs Search Limit</label>
+                                            <input type="number" id="plan-starter-jobs" placeholder="50" value="50" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                    </div>
+
+                                    <!-- 🚀 Professional Plan Card -->
+                                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+                                            <h4 style="margin: 0; color: #a855f7; font-size: 1.05rem;">🚀 Professional</h4>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-pro-price" style="font-size: 12px;">Price ($/month)</label>
+                                            <input type="number" id="plan-pro-price" placeholder="49" value="49" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-pro-resumes" style="font-size: 12px;">Resumes Limit</label>
+                                            <input type="number" id="plan-pro-resumes" placeholder="20" value="20" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-pro-aireq" style="font-size: 12px;">AI Requests Limit</label>
+                                            <input type="number" id="plan-pro-aireq" placeholder="500" value="500" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label for="plan-pro-jobs" style="font-size: 12px;">Jobs Search Limit</label>
+                                            <input type="number" id="plan-pro-jobs" placeholder="300" value="300" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                    </div>
+
+                                    <!-- 🏢 Enterprise Plan Card -->
+                                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px;">
+                                        <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px;">
+                                            <h4 style="margin: 0; color: #f59e0b; font-size: 1.05rem;">🏢 Enterprise</h4>
+                                            <span style="font-size: 11px; color: var(--text-secondary); line-height: 1.3;">Institutes, Consultancies, Companies — Contact us for further discussion</span>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-enterprise-price" style="font-size: 12px;">Price ($/month)</label>
+                                            <input type="number" id="plan-enterprise-price" placeholder="199" value="199" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-enterprise-resumes" style="font-size: 12px;">Resumes Limit</label>
+                                            <input type="number" id="plan-enterprise-resumes" placeholder="100" value="100" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 12px;">
+                                            <label for="plan-enterprise-aireq" style="font-size: 12px;">AI Requests Limit</label>
+                                            <input type="number" id="plan-enterprise-aireq" placeholder="2000" value="2000" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 0;">
+                                            <label for="plan-enterprise-jobs" style="font-size: 12px;">Jobs Search Limit</label>
+                                            <input type="number" id="plan-enterprise-jobs" placeholder="1500" value="1500" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm); width: 100%;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Platform & Maintenance -->
+                            <div class="settings-card">
+                                <h3><i class="ri-settings-4-line"></i> Platform Configurations</h3>
+                                <div class="form-group"
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <div>
+                                        <label for="set-timeout">Page Timeout (ms)</label>
+                                        <input type="number" id="set-timeout" placeholder="30000"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                    <div>
+                                        <label for="set-maxjobs">Max Jobs / Role Search</label>
+                                        <input type="number" id="set-maxjobs" placeholder="20"
+                                            style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="set-maintenance-msg">Maintenance Page Message</label>
+                                    <input type="text" id="set-maintenance-msg"
+                                        placeholder="QuestForge is undergoing maintenance..."
+                                        style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                </div>
+                                <div class="form-group">
+                                    <label for="set-announcement">Global Announcement Banner</label>
+                                    <input type="text" id="set-announcement" placeholder="Version 2.0 is now live!"
+                                        style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%;">
+                                </div>
+                                <div class="form-group" style="margin-top: 15px;">
+                                    <label for="set-proxies">Global Residential Proxy Pool (Comma or newline separated)</label>
+                                    <textarea id="set-proxies" placeholder="http://user:pass@host1:port1,socks5://user:pass@host2:port2" rows="3"
+                                        style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 10px; border-radius: var(--radius-sm); width: 100%; font-family: monospace; font-size: 13px; resize: vertical;"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Card 5: Feature Flags -->
+                            <div class="settings-card">
+                                <h3><i class="ri-flag-line"></i> Feature Flags & Toggles</h3>
+                                <div style="display:flex; flex-direction:column; gap:15px; margin-top: 15px;">
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-sub-limits-toggle" style="transform: scale(1.2);">
+                                        Enforce Subscription Tier Limits & Quotas (Unchecked = Unlimited Mode)
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-ai-enabled" style="transform: scale(1.2);">
+                                        Enable Global AI Systems (Gemini/OpenAI)
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-maintenance" style="transform: scale(1.2);">
+                                        Enable Global Maintenance Mode (HTTP 503)
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-announcements" style="transform: scale(1.2);">
+                                        Show Platform Announcements Banner
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-email" style="transform: scale(1.2);">
+                                        Dispatch Admin Email & SMTP Alerts
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-resume-forge" style="transform: scale(1.2);">
+                                        Enable Resume Forge Tailoring & Export
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-quest-scheduler" style="transform: scale(1.2);">
+                                        Enable Quest Scheduler Polling Daemon
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-auto-apply" style="transform: scale(1.2);">
+                                        Enable Auto Apply Services
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-portal-sync" style="transform: scale(1.2);">
+                                        Enable Portal Sync Tasks
+                                    </label>
+                                    <label
+                                        style="display:flex; align-items:center; gap:10px; color: #fff; cursor:pointer; font-weight: 500;">
+                                        <input type="checkbox" id="flag-run-headless" style="transform: scale(1.2);">
+                                        Run Headless (Execute browser background-only)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content: flex-end; margin-top: 25px;">
+                            <button type="submit" id="btn-save-settings" class="btn btn-primary"
+                                style="padding: 14px 35px; font-weight: 700; border-radius: var(--radius-sm); letter-spacing: 0.5px;">Save
+                                Configurations</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- User Details Modal -->
+    <div id="user-modal" class="modal-overlay"
+        style="display: none; align-items: center; justify-content: center; z-index: 1000;">
+        <div class="modal-content"
+            style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); width: 850px; max-width: 95vw; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; padding: 25px; max-height: 90vh;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+                <h3 id="modal-user-title" style="color: #fff; margin: 0;">User Details: johndoe</h3>
+                <button type="button" id="btn-close-modal"
+                    style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 20px;"><i
+                        class="ri-close-line"></i></button>
+            </div>
+
+            <div style="overflow-y: auto; flex: 1; padding: 15px 0;" class="user-modal-scroll">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
+                    <div>
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">Account Summary</h4>
+                        <div
+                            style="display:flex; flex-direction:column; gap:8px; font-size:13px; color: var(--text-secondary);">
+                            <div><strong>Plan:</strong> <span id="modal-plan">--</span></div>
+                            <div><strong>Status:</strong> <span id="modal-status">--</span></div>
+                            <div><strong>Role:</strong> <span id="modal-role">--</span></div>
+                            <div><strong>Country:</strong> <span id="modal-country">--</span></div>
+                            <div><strong>Registered:</strong> <span id="modal-signup">--</span></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">Platform Logs</h4>
+                        <div
+                            style="display:flex; flex-direction:column; gap:8px; font-size:13px; color: var(--text-secondary);">
+                            <div><strong>Resumes Generated:</strong> <span id="modal-resumes">--</span></div>
+                            <div><strong>Jobs Applied:</strong> <span id="modal-jobs">--</span></div>
+                            <div><strong>Portal Credentials:</strong> <span id="modal-creds">--</span></div>
+                            <div><strong>AI Operations Logged:</strong> <span id="modal-ai">--</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 style="color: var(--primary); margin-bottom: 10px;">Recent Quest Schedule Execution History</h4>
+                <div class="table-container">
+                    <table class="data-table" style="font-size:12px;">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Jobs Scraped</th>
+                                <th>Jobs Applied</th>
+                                <th>Started At</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-quests-table">
+                            <!-- modal quest logs -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Action Buttons Footer -->
+            <div
+                style="border-top: 1px solid var(--border-color); padding-top: 15px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="modal-btn-status" class="btn btn-secondary"
+                    style="color: var(--danger); border-color: rgba(239,68,68,0.2);">Suspend User</button>
+                <button type="button" id="modal-btn-plan" class="btn btn-secondary">Upgrade Plan</button>
+                <button type="button" id="modal-btn-role" class="btn btn-secondary" style="display:none;">Change
+                    Role</button>
+                <button type="button" id="modal-btn-pw" class="btn btn-secondary">Reset Password</button>
+                <button type="button" id="modal-btn-delete" class="btn btn-secondary"
+                    style="background: rgba(239,68,68,0.1); color: var(--danger); border-color: var(--danger);">Delete
+                    Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Message Widget -->
+    <div id="terminal-msg" class="terminal-msg" style="display: none;"></div>
+
+    <script src="/static/admin.js?v=1.0.8"></script>
+</body>
+
+</html>

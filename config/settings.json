@@ -1,0 +1,11 @@
+{
+  "headless": false,
+  "timeout": 30000,
+  "max_jobs_per_role": 20,
+  "min_score_to_apply": 50,
+  "ai_matcher": true,
+  "ai_provider": "gemini",
+  "ai_model": "gemini-3.5-flash",
+  "enable_easy_apply": true,
+  "enable_notifications": false
+}
